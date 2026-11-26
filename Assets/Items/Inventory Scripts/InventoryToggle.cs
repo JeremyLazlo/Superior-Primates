@@ -6,7 +6,7 @@ public class InventoryToggle : MonoBehaviour
     [SerializeField] private GameObject inventoryUI;
     [SerializeField] private InventoryOverlay inventoryOverlay;
     [SerializeField] private MouseLook mouseLook;
-    [SerializeField] private Gun gun;
+    [SerializeField] private WeaponLoadout weaponLoadout;
 
     private void Start()
     {
@@ -16,7 +16,7 @@ public class InventoryToggle : MonoBehaviour
         Time.timeScale = 1f;
 
         mouseLook.SetLookEnabled(true);
-        gun.SetInventoryAllowsShooting(true);
+        weaponLoadout.SetInventoryAllowsShooting(true);
 
         LockCursor();
     }
@@ -41,7 +41,7 @@ public class InventoryToggle : MonoBehaviour
             Time.timeScale = 0f;
 
             mouseLook.SetLookEnabled(false);
-            gun.SetInventoryAllowsShooting(false);
+            weaponLoadout.SetInventoryAllowsShooting(false);
 
             UnlockCursor();
         }
@@ -53,7 +53,7 @@ public class InventoryToggle : MonoBehaviour
             Time.timeScale = 1f;
 
             mouseLook.SetLookEnabled(true);
-            gun.SetInventoryAllowsShooting(true);
+            weaponLoadout.SetInventoryAllowsShooting(true);
 
             LockCursor();
         }

@@ -10,6 +10,8 @@ public class GunAmmo : MonoBehaviour
     public ItemDefinition ammoItem;
     public InventoryController inventoryController;
     [Min(0.01f)] public float reloadTime = 2f;
+    [Tooltip("Optional weapon animator with a Reloading bool.")]
+    [SerializeField] private Animator reloadAnimator;
 
     public bool IsReloading { get; private set; }
     public event Action AmmoChanged;
@@ -29,7 +31,7 @@ public class GunAmmo : MonoBehaviour
             inventoryController = FindAnyObjectByType<InventoryController>();
 
         if (ammoItem == null)
-            Debug.LogWarning("GunAmmo: assign the shotgun ammo ItemDefinition to enable reloading.", this);
+            Debug.LogWarning("GunAmmo needs an ammo ItemDefinition to reload.", this);
     }
 
     void Update()
@@ -42,6 +44,8 @@ public class GunAmmo : MonoBehaviour
     public void SetShootingEnabled(bool enabled)
     {
         shootingEnabled = enabled;
+        if (!enabled)
+            CancelReload();
     }
 
     public bool TryUseRound()
@@ -91,7 +95,7 @@ public class GunAmmo : MonoBehaviour
             currentAmmo >= maxAmmo || GetReserveAmmo() == 0)
             return false;
 
-        IsReloading = true;
+        SetReloading(true);
         reloadRoutine = StartCoroutine(Reload());
         return true;
     }
@@ -121,7 +125,7 @@ public class GunAmmo : MonoBehaviour
         }
 
         currentAmmo += loaded;
-        IsReloading = false;
+        SetReloading(false);
         reloadRoutine = null;
         AmmoChanged?.Invoke();
 
@@ -133,12 +137,26 @@ public class GunAmmo : MonoBehaviour
         }
     }
 
+    private void SetReloading(bool value)
+    {
+        IsReloading = value;
+        if (reloadAnimator != null && reloadAnimator.isActiveAndEnabled)
+            reloadAnimator.SetBool("Reloading", value);
+    }
+
+    private void CancelReload()
+    {
+        if (reloadRoutine == null)
+            return;
+
+        StopCoroutine(reloadRoutine);
+        reloadRoutine = null;
+        SetReloading(false);
+    }
+
     void OnDisable()
     {
-        if (reloadRoutine != null)
-            StopCoroutine(reloadRoutine);
-        reloadRoutine = null;
-        IsReloading = false;
+        CancelReload();
     }
 }
 

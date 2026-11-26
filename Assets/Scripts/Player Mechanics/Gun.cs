@@ -1,9 +1,11 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(GunAmmo))]
 public class Gun : MonoBehaviour
 {
+    public ItemDefinition weaponItem;
+    public bool holdToFire = true;
     public float range = 20f;
     public float verticalRange = 5f;
     public float fireRate = 1f;
@@ -13,8 +15,10 @@ public class Gun : MonoBehaviour
     public LayerMask raycastLayerMask;
     public EnemyManager enemyManager;
     public Animator weaponAnimator;
+    [Tooltip("Optional icon shown on the ammo HUD while this weapon is equipped.")]
+    [SerializeField] private GameObject hudIcon;
 
-    [Header("Shotgun")]
+    [Header("Shot Pattern")]
     public Camera playerCamera;
     public int bulletsPerShot = 6;
 
@@ -28,14 +32,15 @@ public class Gun : MonoBehaviour
 
     private float nextTimeToFire;
     private BoxCollider gunTrigger;
-    private bool shootingEnabled = false;
-    private bool inventoryAllowsShooting = true;
+    private bool equipped;
+
+    public GunAmmo Ammo { get; private set; }
 
     private void Awake()
     {
-        SetShootingEnabled(false);
+        Ammo = GetComponent<GunAmmo>();
+        SetEquipped(false);
     }
-
 
     void Start()
     {
@@ -47,52 +52,20 @@ public class Gun : MonoBehaviour
         }
     }
 
-    void Update()
+    public void SetEquipped(bool value)
     {
-        if (!shootingEnabled ||
-            !inventoryAllowsShooting ||
-            Time.timeScale <= 0f)
-            return;
-
-        if (Mouse.current == null)
-            return;
-
-        if (Mouse.current.leftButton.isPressed &&
-            Time.time >= nextTimeToFire)
-        {
-            Fire();
-        }
+        equipped = value;
+        Ammo.SetShootingEnabled(value);
+        if (weaponAnimator != null)
+            weaponAnimator.gameObject.SetActive(value);
+        if (hudIcon != null)
+            hudIcon.SetActive(value);
     }
 
-    public void SetShootingEnabled(bool enabled)
+    public void TryFire()
     {
-        shootingEnabled = enabled;
-
-        if (TryGetComponent(out GunAmmo ammo))
-            ammo.SetShootingEnabled(enabled);
-
-        Debug.Log(
-            $"Gun shooting set to {enabled} on {gameObject.name}",
-            this
-        );
-    }
-
-    public void SetInventoryAllowsShooting(bool allowed)
-    {
-        inventoryAllowsShooting = allowed;
-    }
-
-    void Fire()
-    {
-        Debug.Log(
-        $"Fire() called on {gameObject.name}. " +
-        $"Shooting enabled: {shootingEnabled}"
-        );
-
-        if (playerCamera == null)
+        if (!equipped || playerCamera == null || Time.time < nextTimeToFire || !Ammo.TryUseRound())
             return;
-        // out of ammo
-        if (TryGetComponent(out GunAmmo ammo) && !ammo.TryUseRound()) return;
 
         nextTimeToFire = Time.time + fireRate;
 
@@ -146,8 +119,8 @@ public class Gun : MonoBehaviour
                 StartCoroutine(SpawnTrail(trailStart, endPoint));
         }
 
-        if (ammo != null && ammo.currentAmmo == 0)
-            ammo.TryStartReload();
+        if (Ammo.currentAmmo == 0)
+            Ammo.TryStartReload();
     }
 
     IEnumerator SpawnTrail(Vector3 startPoint, Vector3 endPoint)

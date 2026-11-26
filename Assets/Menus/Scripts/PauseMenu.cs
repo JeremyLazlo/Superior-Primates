@@ -17,7 +17,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private GameObject hud;
 
     [Header("Gameplay scripts to switch off while paused")]
-    [Tooltip("Leave empty to find MouseLook, PlayerMove, PlayerAim, Gun and InventoryToggle automatically, " +
+    [Tooltip("Leave empty to find MouseLook, PlayerMove, PlayerAim, WeaponLoadout and InventoryToggle automatically, " +
              "or drag in your own list.")]
     [SerializeField] private MonoBehaviour[] gameplayScripts;
 
@@ -319,7 +319,7 @@ public class PauseMenu : MonoBehaviour
             FindAnyObjectByType<MouseLook>(),
             FindAnyObjectByType<PlayerMove>(),
             FindAnyObjectByType<PlayerAim>(),
-            FindAnyObjectByType<Gun>(),
+            FindAnyObjectByType<WeaponLoadout>(),
             FindAnyObjectByType<InventoryToggle>(),
         };
     }

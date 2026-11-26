@@ -19482,6 +19482,8 @@ Transform:
   - {fileID: 6078257427610613992}
   - {fileID: 8370406801538618806}
   - {fileID: 7139410686878272469}
+  - {fileID: 3922153400310020002}
+  - {fileID: 3922153400310020004}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5917696417975156008
@@ -22098,6 +22100,78 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &3922153400310020001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5947793070931615334}
+    m_Modifications:
+    - target: {fileID: 3922153400310010002, guid: 02bca4dc6ed94482b362728d9932a765, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 3922153400310010002, guid: 02bca4dc6ed94482b362728d9932a765, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 3922153400310010002, guid: 02bca4dc6ed94482b362728d9932a765, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.7
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 02bca4dc6ed94482b362728d9932a765, type: 3}
+--- !u!4 &3922153400310020002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3922153400310010002, guid: 02bca4dc6ed94482b362728d9932a765, type: 3}
+  m_PrefabInstance: {fileID: 3922153400310020001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &3922153400310020003
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5947793070931615334}
+    m_Modifications:
+    - target: {fileID: 7309255140859141009, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 7309255140859141009, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 7309255140859141009, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7891069792994715997, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+      propertyPath: m_Name
+      value: Pistol Ammo
+      objectReference: {fileID: 0}
+    - target: {fileID: 3174102066143955161, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+      propertyPath: itemDefinition
+      value:
+      objectReference: {fileID: 11400000, guid: 2f43a9574c12f174fbeb7bb3904c3c19, type: 2}
+    - target: {fileID: 3174102066143955161, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+      propertyPath: amount
+      value: 14
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+--- !u!4 &3922153400310020004 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7309255140859141009, guid: f472aa89de02f9440baa0b6c070b8ddc, type: 3}
+  m_PrefabInstance: {fileID: 3922153400310020003}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &7750694136913156398
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,12 +1,15 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class WorldItemPickup : MonoBehaviour
 {
     [SerializeField] private ItemDefinition itemDefinition;
 
     [Header("Weapon Unlock")]
-    [SerializeField] private bool unlocksShotgun;
-    [SerializeField] private ShotgunUnlockController shotgunUnlockController;
+    [FormerlySerializedAs("unlocksShotgun")]
+    [SerializeField] private bool unlocksWeapon;
+    [FormerlySerializedAs("shotgunUnlockController")]
+    [SerializeField] private WeaponLoadout weaponLoadout;
 
     public ItemDefinition ItemDefinition => itemDefinition;
 
@@ -35,25 +38,15 @@ public class WorldItemPickup : MonoBehaviour
         if (!success)
             return false;
 
-        if (unlocksShotgun)
+        if (unlocksWeapon)
         {
-            if (shotgunUnlockController == null)
-            {
-                shotgunUnlockController =
-                    FindAnyObjectByType<ShotgunUnlockController>();
-            }
+            if (weaponLoadout == null)
+                weaponLoadout = FindAnyObjectByType<WeaponLoadout>();
 
-            if (shotgunUnlockController != null)
-            {
-                shotgunUnlockController.UnlockShotgun();
-            }
+            if (weaponLoadout != null)
+                weaponLoadout.Unlock(itemDefinition);
             else
-            {
-                Debug.LogError(
-                    "Shotgun was added to inventory, but no " +
-                    "ShotgunUnlockController was found in the scene."
-                );
-            }
+                Debug.LogError("Weapon pickup needs a WeaponLoadout in the scene.", this);
         }
 
         Destroy(gameObject);
