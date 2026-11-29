@@ -15,6 +15,6 @@ MonoBehaviour:
   itemID: ammoPistol
   itemName: Pistol Ammo
   itemDescription: 'Light ammunition for a pistol. '
+  itemIcon: {fileID: 21300000, guid: 7867b531e2982ed4f9e7dae4ac93e24a, type: 3}
   itemSize: {x: 1, y: 1}
-  itemIcon: {fileID: 21300000, guid: 7ae3f328d97c36c438ae9910a93f2ab2, type: 3}
   itemStack: 10
