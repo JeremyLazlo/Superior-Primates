@@ -5120,8 +5120,10 @@ MonoBehaviour:
   bulletsPerShot: 6
   spreadAngle: 3
   muzzlePoint: {fileID: 0}
+  spriteMuzzle: {fileID: 0}
   bulletTrailPrefab: {fileID: 7706325193767841614, guid: 7aaeb4b16f49b6346b7143a212b4f255, type: 3}
   trailSpeed: 200
+  wallImpactPrefab: {fileID: 9115031547300845043, guid: 25cd4102481ea07438f90dd4b7391e0d, type: 3}
 --- !u!65 &580180555
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16114,9 +16116,11 @@ MonoBehaviour:
   playerCamera: {fileID: 330585545}
   bulletsPerShot: 1
   spreadAngle: 0
-  muzzlePoint: {fileID: 1974601101}
+  muzzlePoint: {fileID: 0}
+  spriteMuzzle: {fileID: 1974601115}
   bulletTrailPrefab: {fileID: 7706325193767841614, guid: 7aaeb4b16f49b6346b7143a212b4f255, type: 3}
   trailSpeed: 200
+  wallImpactPrefab: {fileID: 9115031547300845043, guid: 25cd4102481ea07438f90dd4b7391e0d, type: 3}
 --- !u!82 &1974601103
 AudioSource:
   m_ObjectHideFlags: 0
@@ -16244,6 +16248,7 @@ GameObject:
   - component: {fileID: 1974601113}
   - component: {fileID: 1974601112}
   - component: {fileID: 1974601114}
+  - component: {fileID: 1974601115}
   m_Layer: 5
   m_Name: Pistol View
   m_TagString: Untagged
@@ -16330,6 +16335,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1974601115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974601110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c056c49f2bc441b879bf9450fb37182, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteMuzzle
+  hipMuzzlePixel: {x: 18.5, y: 27.5}
+  aimedMuzzlePixel: {x: 33, y: 13.5}
+  projectionDepth: 0.45
 --- !u!1 &1974601120
 GameObject:
   m_ObjectHideFlags: 0
