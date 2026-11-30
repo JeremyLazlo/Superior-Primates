@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class WeaponLoadout : MonoBehaviour
 {
-    [Tooltip("Number keys select these slots in order, starting at 1.")]
+    [Tooltip("Number keys select slots starting at 1. Scroll up for the next unlocked slot or down for the previous one.")]
     [SerializeField] private Gun[] slots;
     [SerializeField] private AmmoHUD ammoHUD;
 
@@ -43,26 +43,50 @@ public class WeaponLoadout : MonoBehaviour
         ammoHUD.SetGun(equipped.Ammo);
     }
 
+    private void SelectWeapon(Keyboard keyboard, Mouse mouse)
+    {
+        if (keyboard != null)
+        {
+            for (int i = Mathf.Min(slots.Length, 9) - 1; i >= 0; i--)
+            {
+                Key key = (Key)((int)Key.Digit1 + i);
+                if (keyboard[key].wasPressedThisFrame && slots[i] != null && unlocked.Contains(slots[i]))
+                {
+                    Equip(slots[i]);
+                    return;
+                }
+            }
+        }
+
+        float scroll = mouse != null ? mouse.scroll.ReadValue().y : 0f;
+        if (scroll == 0f || equipped == null || unlocked.Count < 2)
+            return;
+
+        int direction = scroll > 0f ? 1 : -1;
+        int index = System.Array.IndexOf(slots, equipped);
+        for (int step = 1; step < slots.Length; step++)
+        {
+            index = (index + direction + slots.Length) % slots.Length;
+            Gun candidate = slots[index];
+            if (candidate != null && candidate != equipped && unlocked.Contains(candidate))
+            {
+                Equip(candidate);
+                return;
+            }
+        }
+    }
+
     private void Update()
     {
         if (!inventoryAllowsInput || Time.timeScale <= 0f)
             return;
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null)
-        {
-            for (int i = 0; i < slots.Length && i < 9; i++)
-            {
-                Key key = (Key)((int)Key.Digit1 + i);
-                if (keyboard[key].wasPressedThisFrame && unlocked.Contains(slots[i]))
-                    Equip(slots[i]);
-            }
-        }
-
+        Mouse mouse = Mouse.current;
+        SelectWeapon(keyboard, mouse);
         if (equipped == null)
             return;
 
-        Mouse mouse = Mouse.current;
         IsAiming = mouse != null && mouse.rightButton.isPressed;
         if (equipped.weaponAnimator != null)
             equipped.weaponAnimator.SetBool("Aim", IsAiming);
