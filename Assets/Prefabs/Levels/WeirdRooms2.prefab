@@ -6570,6 +6570,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7794070957666490080}
+  - component: {fileID: 4867942328313096404}
   m_Layer: 0
   m_Name: Items
   m_TagString: Untagged
@@ -6598,6 +6599,19 @@ Transform:
   - {fileID: 4256280830032548725}
   m_Father: {fileID: 4845696852338185090}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4867942328313096404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3729304863199889257}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ce04a94251076a4098f0d1818d0c178, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemRandomizer
+  seedGen: {fileID: 0}
 --- !u!1 &3800363242432396640
 GameObject:
   m_ObjectHideFlags: 0
@@ -17005,7 +17019,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4845696852338185090}
-  - component: {fileID: 436165921096492022}
   m_Layer: 0
   m_Name: WeirdRooms2
   m_TagString: Untagged
@@ -17059,19 +17072,6 @@ Transform:
   - {fileID: 1467956660882960092}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &436165921096492022
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8147450115430921939}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ce04a94251076a4098f0d1818d0c178, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ItemRandomizer
-  seedGen: {fileID: 0}
 --- !u!1 &8379936122503300603
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 //Attach to GameObject containing the item pickups on the floor (this excludes keys, guns, etc.)
@@ -11,11 +12,22 @@ public class ItemRandomizer : MonoBehaviour
     {
         int numItems = transform.childCount;
         int numToDelete = Scarcity(numItems);
-        int testIndex = Random.Range(0, numItems);
-        Transform child = transform.GetChild(testIndex);
-        child.gameObject.SetActive(false);
 
-        //TO-DO: disable multiple items per room
+        //disable multiple items per room
+        List<int> indexList = new List<int>();
+        int numHidden = 0;
+        int index = 0;
+        while(numHidden < numToDelete)
+        {
+            do
+            {
+                index = Random.Range(0, numItems);               
+            } while (indexList.Contains(index));
+            //Hide item
+            transform.GetChild(index).gameObject.SetActive(false);
+            indexList.Add(index);
+            numHidden++;
+        }
     }
 
     // Update is called once per frame
