@@ -19619,6 +19619,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Doorway
       objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
+      objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.5
@@ -19805,6 +19809,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Doorway (6)
       objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
+      objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
       value: 13
@@ -19866,6 +19874,10 @@ PrefabInstance:
     - target: {fileID: 649530051023808619, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_Name
       value: Doorway (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
       objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
@@ -19991,6 +20003,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Doorway (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
+      objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
       value: 13
@@ -20052,6 +20068,10 @@ PrefabInstance:
     - target: {fileID: 649530051023808619, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_Name
       value: Doorway (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
       objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
@@ -20252,6 +20272,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Doorway
       objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
+      objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
       value: 39.5
@@ -20376,6 +20400,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Doorway (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
+      objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
       value: 42
@@ -20440,7 +20468,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_VersionIndex
-      value: 6405
+      value: 6408
       objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
@@ -20613,6 +20641,10 @@ PrefabInstance:
     - target: {fileID: 649530051023808619, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_Name
       value: Doorway (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2290144417619736308, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
+      propertyPath: m_VersionIndex
+      value: 6405
       objectReference: {fileID: 0}
     - target: {fileID: 5083644604502369236, guid: 72e57ad72ba90c744a08411e9cf72a45, type: 3}
       propertyPath: m_LocalPosition.x
