@@ -6,7 +6,7 @@ public class LockedDoor : MonoBehaviour
 
     public Animator doorAnim;
     [SerializeField] private InventoryController inventoryController;
-    private bool isUnlocked = false;
+    private bool isLocked = true;
 
     void Start()
     {
@@ -37,13 +37,18 @@ public class LockedDoor : MonoBehaviour
                 Debug.LogError("Missing InventoryController for LockedDoor.");
                 return;
             }
-            //Open door if key is present
-            ItemInstance key = inventoryController.FindItem("Key");
-            if(key != null)
+            if(isLocked)   //Check that door is closed
             {
-                inventoryController.UseKey(key);
-                doorAnim.SetTrigger("OpenDoor");
+                //Open door if key is present
+                ItemInstance key = inventoryController.FindItem("Key");
+                if(key != null )
+                {
+                    inventoryController.UseKey(key);
+                    isLocked = false;
+                    doorAnim.SetTrigger("OpenDoor");
+                }
             }
+            
         }
     }
 }

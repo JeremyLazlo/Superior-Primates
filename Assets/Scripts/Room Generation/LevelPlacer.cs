@@ -6,6 +6,7 @@ public class LevelPlacer : MonoBehaviour
 {
     [SerializeField] private GameObject[] levelList;
     [SerializeField] private GameObject startingLevel;
+    private Vector3 endPosition;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -48,22 +49,24 @@ public class LevelPlacer : MonoBehaviour
         Instantiate(startingLevel, startPos, levelRot);
         //Transform findStartPos = startingLevel.transform.GetChild(0); //start position at (13, 0, 2)
         Transform findEndPos = startingLevel.transform.GetChild(1); //end position of starting level is (35, 0, 44)
-        return startPos + findEndPos.position;
+        endPosition = startPos + findEndPos.position;
+        return endPosition;
     }
 
     //loads all other levels
-    //inputs: number of next level, end position of currently generated map
-    //returns vector of end position of newly generated map
-    public Vector3 spawnLevel(int levelNum, Vector3 currentEndPos)
+    //inputs: number of next level
+    //returns reference to generated level
+    public GameObject spawnLevel(int levelIndex)
     {
         Quaternion levelRot = Quaternion.identity;
-        GameObject newLevel = levelList[levelNum];
+        GameObject newLevel = levelList[levelIndex];
         Transform findStartPos = newLevel.transform.GetChild(0);
         Transform findEndPos = newLevel.transform.GetChild(1);
         Vector3 newLevelShift = -(findStartPos.position);
 
-        Instantiate(newLevel, (currentEndPos + newLevelShift), levelRot);
-        return currentEndPos + newLevelShift + findEndPos.position;
+        GameObject generatedLevel = Instantiate(newLevel, (endPosition + newLevelShift), levelRot);
+        endPosition = endPosition + newLevelShift + findEndPos.position;
+        return generatedLevel;
         //add error check to make sure level has a start spot
         //generation spot = end pos of previous level - start spot of next level
     }

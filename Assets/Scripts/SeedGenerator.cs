@@ -6,6 +6,11 @@ public class SeedGenerator : ScriptableObject
 {
     [SerializeField] private int seed = 4095;   //default seed value (can be changed via serialize field)
 
+    //Generate new seed upon loading
+    void Awake()
+    {
+        generateNewSeed();
+    }
     public void setSeed(int newSeed)
     {
         seed = newSeed;

@@ -5,10 +5,12 @@ using System.Collections.Generic;
 public class MapGenerator : MonoBehaviour
 {
     public int numberOfLevelsGenerated = 4;
+    public int levelsPreloaded = 4;
     public SeedGenerator seedGen;
     private LevelPlacer levelGen;
     private int seed;
-    //private Queue<GameObject> levelsPlaced = new Queue<GameObject>();
+    private Queue<int> levelsToMake = new Queue<int>();
+    //private Queue<GameObject> levelsPlaced = new Queue<GameObject>();   //In case unloading is needed
 
     // Generate seed and place levels
     void Start()
@@ -16,13 +18,18 @@ public class MapGenerator : MonoBehaviour
         levelGen = this.GetComponent<LevelPlacer>();
         seedGen.setSeed(4095);
         seed = seedGen.getSeed();
-        //seedGen.generateNewSeed();
+        //seed = seedGen.generateNewSeed();
         if(numberOfLevelsGenerated <= 0)
         {
             //Invalid input for numberOfLevelsGenerated; use default value
             numberOfLevelsGenerated = 4;
         }
-        GenerateLevels(numberOfLevelsGenerated);
+        if(levelsPreloaded < 4)
+        {
+            //Invalid input for levelsPreloaded; use default value
+            levelsPreloaded = 4;
+        }
+        GenerateLevels(levelsPreloaded);
         spawnAtStart(); //teleport player to start
     }
 
@@ -32,20 +39,38 @@ public class MapGenerator : MonoBehaviour
         
     }
 
+    // Create queue of level indexes to generate
+    void initLevelsToMake()
+    {
+        int levelListLen = levelGen.getNumLevels();
+
+        for(int i=0; i<numberOfLevelsGenerated; i++)
+        {
+            levelsToMake.Enqueue(Random.Range(0, levelListLen));
+        }
+    }
+
+    // Initial placement of levels in world
     void GenerateLevels(int numLevels)
     {
-        //places levels in world
+        
         Debug.Log("Using seed " + seed);
         Random.InitState(seed);
         int levelIndex = 0; //index for levelList
+        initLevelsToMake();
         Vector3 endPos = levelGen.spawnStart();  //spawn intro room
         Debug.Log(endPos);
-        for(int i=0; i<numLevels; i++)
+
+        //Generate levels using ids from queue
+        for(int i=0; i<levelsPreloaded; i++)
         {
-            //Choose random level in levelList
-            levelIndex = Random.Range(0, levelGen.getNumLevels());
-            Debug.Log("Level index " + levelIndex);
-            endPos = levelGen.spawnLevel(levelIndex, endPos);
+            if(levelsToMake.Count == 0)
+            {
+                break;
+            }
+            levelIndex = levelsToMake.Dequeue();
+            //Debug.Log("Level index " + levelIndex);
+            GameObject levelGenerated = levelGen.spawnLevel(levelIndex);
         }
         
         Debug.Log(endPos);
