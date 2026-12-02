@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Story popup: shows a message over the game, freezes gameplay while it's open and closes when the
-// player clicks Continue. Lives on the root of the DialoguePopup prefab (one copy in each level).
+// player clicks Continue or presses Space, Enter or Escape. Lives on the root of the DialoguePopup prefab
+// (one copy in each level).
 //
 // Any script can open one:
 //     DialoguePopup.Show("I need to find a way out of here.");
@@ -16,6 +18,9 @@ using UnityEngine.UI;
 // Freezing goes through PauseMenu.FreezeGameplay, so a popup stops exactly what Escape stops, and closing it
 // never starts the game again while the pause menu or another popup still has it frozen.
 // Popups asked for while one is already open wait their turn and show one after another.
+// Runs after PauseMenu, so the Escape that closes a popup has already been ignored by PauseMenu (the game is still
+// frozen when it checks) instead of opening the pause menu the moment the popup closes.
+[DefaultExecutionOrder(100)]
 public class DialoguePopup : MonoBehaviour
 {
     [Header("UI")]
@@ -67,6 +72,7 @@ public class DialoguePopup : MonoBehaviour
     private CanvasGroup panelGroup;
     private CanvasGroup buttonGroup;
     private bool isSetUp;
+    private int continuedOnFrame = -1;
 
 
     // ---------------------------------------------------------------- for other scripts
@@ -99,10 +105,13 @@ public class DialoguePopup : MonoBehaviour
     // Continue button: closes this popup, then shows the next one waiting (if any)
     public void Continue()
     {
-        if (current == null)
+        // A key and the button's own Submit can both fire in one frame: only the first counts,
+        // so the next popup waiting isn't skipped
+        if (current == null || continuedOnFrame == Time.frameCount)
         {
             return;
         }
+        continuedOnFrame = Time.frameCount;
 
         Message finished = current;
         current = null;
@@ -328,6 +337,20 @@ public class DialoguePopup : MonoBehaviour
                 EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             }
         }
+
+        // Space, Enter and Escape press Continue too, even if a mouse click took the selection off the button
+        if (ContinueKeyPressed())
+        {
+            Continue();
+        }
+    }
+
+    private static bool ContinueKeyPressed()
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null &&
+               (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame ||
+                keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame);
     }
 
     private void OnEnable()
