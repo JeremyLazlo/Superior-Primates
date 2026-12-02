@@ -24,11 +24,20 @@ public class OptionsMenu : MonoBehaviour
     [SerializeField] private Toggle horrorEffectsToggle;
     [SerializeField] private TMP_Text horrorEffectsValueLabel;
 
+    [Header("Controls page")]
+    [Tooltip("The ControlsPanel prefab. A copy is made next to Options the first time it opens.")]
+    [SerializeField] private ControlsMenu controlsPage;
+
     private bool refreshing;
 
     private GameObject Panel => optionsPanel != null ? optionsPanel : gameObject;
 
-    public bool IsOpen => Panel.activeSelf;
+    // false for the prefab asset itself: only a copy in a scene can be open
+    private bool ControlsPageOpen => controlsPage != null && controlsPage.gameObject.scene.IsValid()
+                                     && controlsPage.gameObject.activeSelf;
+
+    // Also true while the Controls page is showing, so Escape in MainMenu / PauseMenu calls Back() and lands on Options
+    public bool IsOpen => Panel.activeSelf || ControlsPageOpen;
 
     public static OptionsMenu CreateIfPrefab(OptionsMenu menu, GameObject fromPanel)
     {
@@ -66,14 +75,37 @@ public class OptionsMenu : MonoBehaviour
         RefreshControls();
     }
 
-    // Hides Options without showing anything else
+    // Controls button: shows the read-only Controls page in place of Options
+    public void OpenControlsPage()
+    {
+        if (controlsPage == null)
+            return;
+
+        controlsPage = ControlsMenu.CreateIfPrefab(controlsPage, Panel.transform.parent, this);
+        Panel.SetActive(false);
+        controlsPage.gameObject.SetActive(true);
+    }
+
+    // Hides Options (and the Controls page) without showing anything else
     public void Close()
     {
+        if (ControlsPageOpen)
+        {
+            controlsPage.gameObject.SetActive(false);
+        }
         Panel.SetActive(false);
     }
 
     public void Back()
     {
+        // From the Controls page, Back returns to Options
+        if (ControlsPageOpen)
+        {
+            controlsPage.gameObject.SetActive(false);
+            Panel.SetActive(true);
+            return;
+        }
+
         GameSettings.Save();
         Panel.SetActive(false);
 
