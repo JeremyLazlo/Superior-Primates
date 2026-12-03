@@ -12,6 +12,7 @@ public class WorldItemPickup : MonoBehaviour
     [SerializeField] private WeaponLoadout weaponLoadout;
 
     public ItemDefinition ItemDefinition => itemDefinition;
+    public virtual string PickupBlockedMessage => null;
 
     public virtual bool TryPickup(InventoryController inventoryController)
     {

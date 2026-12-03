@@ -1,55 +1,60 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
 public partial class PlayerHealth : MonoBehaviour
 {
     public int maxHealth;
     private int health;
 
-    public int maxArmor;
-    private int armor;
+    private const int MaxShields = 3;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [FormerlySerializedAs("maxArmor")]
+    [SerializeField, Range(0, MaxShields)] private int startingShields;
+    private int shields;
+
+    public bool ShieldsFull => shields >= MaxShields;
+
+    private void Awake()
     {
         health = maxHealth;
-        armor = maxArmor; //for test puposes bc player will start with 0
+        shields = Mathf.Clamp(startingShields, 0, MaxShields);
+        RefreshShields();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        // temporary test func
-        if (Keyboard.current.rightShiftKey.wasPressedThisFrame)
-        {
+        // Test a hit during gameplay.
+        if (Time.timeScale > 0f && Keyboard.current != null && Keyboard.current.rightShiftKey.wasPressedThisFrame)
             DamagePlayer(30);
-            Debug.Log("Player took damage!");
-        }
+    }
+
+    public bool RestoreShields(int amount)
+    {
+        if (amount <= 0 || ShieldsFull)
+            return false;
+
+        shields += Mathf.Min(amount, MaxShields - shields);
+        RefreshShields();
+        return true;
     }
 
     public void DamagePlayer(int damage)
     {
-        // if player har armor, damage armor first
-        if(armor > 0)
+        if (damage <= 0)
+            return;
+
+        // One slot absorbs the entire hit, regardless of its damage.
+        if (shields > 0)
         {
-            if(armor >= damage)
-            {
-                armor -= damage;
-            }
-            else if(armor < damage)
-            {
-                int remainingDamage = damage - armor;
-                armor = 0;
-                health -= remainingDamage;
-            }
-        }
-        else
-        {
-            health -= damage;
+            shields--;
+            RefreshShields();
+            return;
         }
 
-        // Check if player is dead
+        DifficultyManager.ReportPlayerDamaged(Mathf.Min(health, damage));
+        health -= damage;
         if (health <= 0)
         {
             Debug.Log("Player is dead!");

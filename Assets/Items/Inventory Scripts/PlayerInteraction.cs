@@ -67,7 +67,7 @@ public class PlayerInteraction : MonoBehaviour
 
         if (currentPickup != null)
         {
-            ShowPrompt(currentPickup.ItemDefinition);
+            ShowPrompt(currentPickup);
         }
         else
         {
@@ -75,16 +75,13 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    private void ShowPrompt(ItemDefinition itemDefinition)
+    private void ShowPrompt(WorldItemPickup pickup)
     {
         if (promptText == null)
             return;
 
-        string itemName = itemDefinition != null
-            ? itemDefinition.itemName
-            : "Item";
-
-        promptText.text = $"Press E to Pick Up {itemName}";
+        string itemName = pickup.ItemDefinition != null ? pickup.ItemDefinition.itemName : "Item";
+        promptText.text = pickup.PickupBlockedMessage ?? $"Press {interactionKey} to Pick Up {itemName}";
         promptText.gameObject.SetActive(true);
     }
 

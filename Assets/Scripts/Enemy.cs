@@ -303,7 +303,6 @@ public class Enemy : MonoBehaviour
         else if (playerHealth != null)
         {
             playerHealth.DamagePlayer(damage); // no prefab assigned yet, so just hit instantly
-            DifficultyManager.ReportPlayerDamaged(damage); // DIFFICULTY
         }
     }
 
@@ -445,12 +444,7 @@ public class Enemy : MonoBehaviour
 
         // hits the player through PlayerHealth script
         if (playerHealth != null)
-        {
             playerHealth.DamagePlayer(damage);
-            DifficultyManager.ReportPlayerDamaged(damage); // DIFFICULTY: tells the difficulty system the player got hurt
-        }
-
-        Debug.Log("Enemy attacks player for " + damage + " damage!");
     }
 
     public void TakeDamage(float damage) // Method to apply damage to the enemy
