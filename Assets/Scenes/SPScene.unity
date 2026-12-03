@@ -1311,6 +1311,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1974601121}
+  - {fileID: 1974601131}
   - {fileID: 1974601151}
   - {fileID: 1974601161}
   - {fileID: 1974601171}
@@ -5122,7 +5123,7 @@ MonoBehaviour:
     m_Bits: 1
   enemyManager: {fileID: 1485455349}
   weaponAnimator: {fileID: 452941789}
-  hudIcon: {fileID: 0}
+  hudIcon: {fileID: 1974601130}
   playerCamera: {fileID: 330585545}
   bulletsPerShot: 6
   spreadAngle: 3
@@ -16320,7 +16321,7 @@ GameObject:
   - component: {fileID: 1974601123}
   - component: {fileID: 1974601122}
   m_Layer: 5
-  m_Name: Pistol HUD Badge
+  m_Name: Pistol Ammo Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16337,12 +16338,11 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1974601131}
+  m_Children: []
   m_Father: {fileID: 161227525}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.00625, y: 0.02222222}
-  m_AnchorMax: {x: 0.0625, y: 0.08888889}
+  m_AnchorMin: {x: 0.003125, y: 0}
+  m_AnchorMax: {x: 0.065625, y: 0.11111111}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -16366,13 +16366,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: adde1dd178a5b1f47b02412c1eb1e0ae, type: 3}
+  m_Texture: {fileID: 2800000, guid: 7867b531e2982ed4f9e7dae4ac93e24a, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.034375
-    y: 0.06111111
-    width: 0
-    height: 0
+    x: 0
+    y: 0
+    width: 1
+    height: 1
 --- !u!222 &1974601123
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16393,12 +16393,12 @@ GameObject:
   - component: {fileID: 1974601133}
   - component: {fileID: 1974601132}
   m_Layer: 5
-  m_Name: Pistol Icon
+  m_Name: Shotgun Ammo Icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1974601131
 RectTransform:
   m_ObjectHideFlags: 0
@@ -16411,10 +16411,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1974601121}
+  m_Father: {fileID: 161227525}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.003125, y: 0}
+  m_AnchorMax: {x: 0.065625, y: 0.11111111}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -16438,13 +16438,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9f95252965739aa418c86b12a999affb, type: 3}
+  m_Texture: {fileID: 2800000, guid: 8d13dde0d4f19bf4e988a0b9090dc59f, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.34375
-    y: 0.390625
-    width: 0.28125
-    height: 0.1875
+    x: 0
+    y: 0
+    width: 1
+    height: 1
 --- !u!222 &1974601133
 CanvasRenderer:
   m_ObjectHideFlags: 0
