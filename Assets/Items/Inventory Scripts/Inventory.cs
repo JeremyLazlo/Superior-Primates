@@ -8,7 +8,7 @@ public class Inventory
     private readonly List<ItemInstance> items = new List<ItemInstance>();
     public IReadOnlyList<ItemInstance> Items => items;
 
-    private readonly ItemInstance[,] grid;
+    private ItemInstance[,] grid;
 
     public int Width => grid.GetLength(0);
     public int Height => grid.GetLength(1);
@@ -16,6 +16,13 @@ public class Inventory
     public Inventory(int width, int height)
     {
         grid = new ItemInstance[width, height];
+    }
+
+    public void ExpandGrid()
+    {
+        grid = new ItemInstance[Width + 1, Height + 1];
+        foreach (ItemInstance item in items)
+            WriteCells(item);
     }
 
     public ItemInstance GetPos(Vector2Int position)

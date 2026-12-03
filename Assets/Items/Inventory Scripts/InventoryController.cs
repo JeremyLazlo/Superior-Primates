@@ -4,17 +4,18 @@ using UnityEngine;
 
 public class InventoryController : MonoBehaviour
 {
-    [SerializeField] private int width = 12;
-    [SerializeField] private int height = 8;
+    [SerializeField, Min(1)] private int width = 3;
+    [SerializeField, Min(1)] private int height = 2;
     [SerializeField] private InventoryUI inventoryUI;
 
     private Inventory inventory;
 
-    public Inventory Inventory => inventory;
+    public Inventory Inventory => inventory ??= new Inventory(width, height);
 
-    private void Awake()
+    public void ExpandGrid()
     {
-        inventory = new Inventory(width, height);
+        Inventory.ExpandGrid();
+        inventoryUI.RefreshItems();
     }
 
     public bool TryAddItem(ItemDefinition itemDefinition)
@@ -32,7 +33,7 @@ public class InventoryController : MonoBehaviour
             stackQuantity = 1
         };
 
-        bool success = inventory.AddItem(newItem);
+        bool success = Inventory.AddItem(newItem);
 
         if (success)
         {
@@ -50,9 +51,9 @@ public class InventoryController : MonoBehaviour
     //Deletes key in inventory when using to unlock door
     public void UseKey(ItemInstance item)
     {
-        if(item.def.name.Equals("Key"))
+        if(item != null && item.def.itemName == "Key")
         {
-            inventory.RemoveItem(item);
+            Inventory.RemoveItem(item);
             inventoryUI.RefreshItems();
         }
     }
@@ -60,6 +61,6 @@ public class InventoryController : MonoBehaviour
     //Returns true if item with name 'name' is found in inventory
     public ItemInstance FindItem(String name)
     {
-        return inventory.HasItem(name);
+        return Inventory.HasItem(name);
     }
 }

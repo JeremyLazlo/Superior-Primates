@@ -14,26 +14,63 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private float cellSize = 64f;
 
     private Inventory inventory;
-    private InventoryCellUI[,] cells;
+    private Vector2Int displayedSize;
 
     private readonly Dictionary<ItemInstance, InventoryItemUI> itemUIs =
         new Dictionary<ItemInstance, InventoryItemUI>();
 
-    private bool initialized;
     private ItemInstance itemBeingDragged;
 
     public float CellSize => cellSize;
 
-    private void Awake()
+    private void OnEnable()
     {
-        InitializeUI();
+        RefreshItems();
+        FitGridToCanvas();
     }
 
-    private void InitializeUI()
+    private void OnRectTransformDimensionsChange()
     {
-        if (initialized)
+        FitGridToCanvas();
+    }
+
+    private void FitGridToCanvas()
+    {
+        RectTransform grid = (RectTransform)transform;
+        if (grid.parent is not RectTransform canvas || grid.rect.width <= 0f || grid.rect.height <= 0f)
             return;
 
+        // Scale items and cells together so dragging still uses the same local coordinates.
+        float fit = Mathf.Min(canvas.rect.width / grid.rect.width, canvas.rect.height / grid.rect.height);
+        float scale = Mathf.Min(1f, fit * 0.95f);
+        grid.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    private void RefreshGrid()
+    {
+        Vector2Int size = new Vector2Int(inventory.Width, inventory.Height);
+        if (displayedSize == size)
+            return;
+
+        GridLayoutGroup layout = gridTransform.GetComponent<GridLayoutGroup>();
+        layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        layout.constraintCount = size.x;
+        layout.cellSize = new Vector2(cellSize, cellSize);
+        ((RectTransform)transform).sizeDelta = new Vector2(size.x * cellSize, size.y * cellSize);
+
+        // Adding a column changes the row boundaries of the existing cells.
+        for (int index = 0; index < size.x * size.y; index++)
+        {
+            GameObject cell = index < gridTransform.childCount
+                ? gridTransform.GetChild(index).gameObject
+                : Instantiate(inventoryCellPrefab, gridTransform);
+            cell.GetComponent<InventoryCellUI>().Initialize(new Vector2Int(index % size.x, index / size.x));
+        }
+        displayedSize = size;
+    }
+
+    public void RefreshItems()
+    {
         if (inventoryController == null)
         {
             Debug.LogError("InventoryUI is missing InventoryController.", this);
@@ -41,63 +78,7 @@ public class InventoryUI : MonoBehaviour
         }
 
         inventory = inventoryController.Inventory;
-
-        GenerateGrid();
-        initialized = true;
-
-        Debug.Log(
-            $"InventoryUI initialized. Items currently in inventory: {inventory.Items.Count}"
-        );
-
-        RefreshItems();
-    }
-
-    private void GenerateGrid()
-    {
-        cells = new InventoryCellUI[
-            inventory.Width,
-            inventory.Height
-        ];
-
-        for (int y = 0; y < inventory.Height; y++)
-        {
-            for (int x = 0; x < inventory.Width; x++)
-            {
-                GameObject cellObject = Instantiate(
-                    inventoryCellPrefab,
-                    gridTransform
-                );
-
-                InventoryCellUI cellUI =
-                    cellObject.GetComponent<InventoryCellUI>();
-
-                if (cellUI == null)
-                {
-                    Debug.LogError(
-                        "InventoryCell prefab is missing InventoryCellUI.",
-                        cellObject
-                    );
-                    continue;
-                }
-
-                cellUI.Initialize(new Vector2Int(x, y));
-                cells[x, y] = cellUI;
-            }
-        }
-    }
-
-    public void RefreshItems()
-    {
-        Debug.Log(
-            $"RefreshItems called. Initialized: {initialized}, " +
-            $"Inventory items: {(inventory != null ? inventory.Items.Count : -1)}"
-        );
-
-        if (!initialized)
-        {
-            InitializeUI();
-            return;
-        }
+        RefreshGrid();
 
         foreach (ItemInstance item in inventory.Items)
         {
@@ -124,9 +105,6 @@ public class InventoryUI : MonoBehaviour
 
             itemUI.Initialize(item, this);
             itemUI.RefreshVisual(cellSize);
-
-            RectTransform root = itemObject.GetComponent<RectTransform>();
-            RectTransform imageRect = itemObject.GetComponentInChildren<Image>(true).rectTransform;
 
             itemUIs.Add(item, itemUI);
         }

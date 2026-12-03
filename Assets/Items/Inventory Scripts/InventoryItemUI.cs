@@ -73,10 +73,11 @@ public class InventoryItemUI : MonoBehaviour,
         RectTransform parentRect =
             itemRect.parent as RectTransform;
 
+        // Unity starts dragging after the pointer has already moved.
         if (parentRect != null &&
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 parentRect,
-                eventData.position,
+                eventData.pressPosition,
                 eventData.pressEventCamera,
                 out Vector2 localPointerPosition))
         {

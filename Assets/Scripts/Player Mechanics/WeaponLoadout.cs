@@ -14,6 +14,15 @@ public class WeaponLoadout : MonoBehaviour
 
     public bool IsAiming { get; private set; }
 
+    public void IncreaseDamage()
+    {
+        foreach (Gun gun in slots)
+        {
+            if (gun != null)
+                gun.damage *= 1.1f;
+        }
+    }
+
     public void Unlock(ItemDefinition item)
     {
         if (item == null)

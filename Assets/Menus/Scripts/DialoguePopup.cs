@@ -6,9 +6,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Story popup: shows a message over the game, freezes gameplay while it's open and closes when the
-// player clicks Continue or presses Space, Enter or Escape. Lives on the root of the DialoguePopup prefab
-// (one copy in each level).
+// Story messages and door rewards share a queue and freeze gameplay until dismissed.
+// Story messages accept Continue, Space, Enter or Escape. Door rewards require a choice.
 //
 // Any script can open one:
 //     DialoguePopup.Show("I need to find a way out of here.");
@@ -38,6 +37,10 @@ public class DialoguePopup : MonoBehaviour
     [Tooltip("Its On Click calls DialoguePopup.Continue.")]
     [SerializeField] private Button continueButton;
 
+    [Header("Door upgrades")]
+    [SerializeField] private GameObject upgradeChoices;
+    [SerializeField] private Button firstUpgradeButton;
+
     [Header("Timing (real seconds, so it runs while the game is frozen)")]
     [SerializeField] private float fadeInTime = 0.4f;
 
@@ -63,6 +66,7 @@ public class DialoguePopup : MonoBehaviour
         public string text;
         public string title;
         public Action onClosed;
+        public Action[] upgrades;
     }
 
     private readonly Queue<Message> waiting = new Queue<Message>();
@@ -70,7 +74,8 @@ public class DialoguePopup : MonoBehaviour
     private float openedAt;
     private float messageFontSize;
     private CanvasGroup panelGroup;
-    private CanvasGroup buttonGroup;
+    private CanvasGroup activeControls;
+    private Button defaultButton;
     private bool isSetUp;
     private int continuedOnFrame = -1;
 
@@ -80,14 +85,14 @@ public class DialoguePopup : MonoBehaviour
     // Shows a popup with this message and an optional heading. onClosed (optional) runs after Continue is clicked.
     public static void Show(string message, string title = null, Action onClosed = null)
     {
-        TryShow(message, title, onClosed);
+        TryShow(new Message { text = message, title = title, onClosed = onClosed });
     }
 
     // Like Show, but only the first time it's asked for with this id during a play session,
     // so dying or restarting the level doesn't show it again. Returns true if it was shown.
     public static bool ShowOnce(string id, string message, string title = null, Action onClosed = null)
     {
-        if (shownIds.Contains(id) || !TryShow(message, title, onClosed))
+        if (shownIds.Contains(id) || !TryShow(new Message { text = message, title = title, onClosed = onClosed }))
         {
             return false;
         }
@@ -102,8 +107,33 @@ public class DialoguePopup : MonoBehaviour
         shownIds.Clear();
     }
 
-    // Continue button: closes this popup, then shows the next one waiting (if any)
+    public static bool TryShowDoorUpgrade(Action increaseDamage, Action increaseHealth, Action expandInventory)
+    {
+        return TryShow(new Message
+        {
+            title = "Door unlocked",
+            text = "Choose one upgrade.",
+            upgrades = new[] { increaseDamage, increaseHealth, expandInventory }
+        });
+    }
+
     public void Continue()
+    {
+        if (current != null && current.upgrades == null)
+            Finish(current.onClosed);
+    }
+
+    // The three prefab buttons pass their index in the order above.
+    public void ChooseUpgrade(int index)
+    {
+        if (current?.upgrades == null || !activeControls.interactable ||
+            index < 0 || index >= current.upgrades.Length)
+            return;
+
+        Finish(current.upgrades[index]);
+    }
+
+    private void Finish(Action onClosed)
     {
         // A key and the button's own Submit can both fire in one frame: only the first counts,
         // so the next popup waiting isn't skipped
@@ -113,7 +143,6 @@ public class DialoguePopup : MonoBehaviour
         }
         continuedOnFrame = Time.frameCount;
 
-        Message finished = current;
         current = null;
 
         if (waiting.Count > 0)
@@ -125,13 +154,13 @@ public class DialoguePopup : MonoBehaviour
             Close();
         }
 
-        finished.onClosed?.Invoke();
+        onClosed?.Invoke();
     }
 
 
     // ---------------------------------------------------------------- showing and hiding
 
-    private static bool TryShow(string message, string title, Action onClosed)
+    private static bool TryShow(Message message)
     {
         if (instance == null)
         {
@@ -140,12 +169,18 @@ public class DialoguePopup : MonoBehaviour
 
         if (instance == null)
         {
-            Debug.LogWarning("There's no DialoguePopup in this scene, so this popup wasn't shown: \"" + message + "\". " +
+            Debug.LogWarning("There's no DialoguePopup in this scene, so this popup wasn't shown: \"" + message.text + "\". " +
                              "Drag the DialoguePopup prefab (Assets/Menus/Prefabs) into the level.");
             return false;
         }
 
-        instance.Add(new Message { text = message, title = title, onClosed = onClosed });
+        if (message.upgrades != null && (instance.upgradeChoices == null || instance.firstUpgradeButton == null))
+        {
+            Debug.LogError("Assign the door upgrade choices on the DialoguePopup prefab.", instance);
+            return false;
+        }
+
+        instance.Add(message);
         return true;
     }
 
@@ -188,10 +223,6 @@ public class DialoguePopup : MonoBehaviour
         {
             panelGroup = GetOrAddCanvasGroup(popupPanel);
         }
-        if (continueButton != null)
-        {
-            buttonGroup = GetOrAddCanvasGroup(continueButton.gameObject);
-        }
         if (messageText != null)
         {
             messageFontSize = messageText.fontSize;
@@ -224,6 +255,15 @@ public class DialoguePopup : MonoBehaviour
         PauseMenu.FreezeGameplay(this); // already held if this popup follows another
 
         popupPanel.SetActive(true);
+        bool choosingUpgrade = message.upgrades != null;
+        continueButton.gameObject.SetActive(!choosingUpgrade);
+        if (upgradeChoices != null)
+            upgradeChoices.SetActive(choosingUpgrade);
+
+        defaultButton = choosingUpgrade ? firstUpgradeButton : continueButton;
+        activeControls = GetOrAddCanvasGroup(choosingUpgrade ? upgradeChoices : continueButton.gameObject);
+        activeControls.interactable = false;
+        activeControls.alpha = 0f;
         ShowTitle(message.title);
         ShowMessage(message.text);
 
@@ -231,20 +271,12 @@ public class DialoguePopup : MonoBehaviour
         {
             panelGroup.alpha = fadeInTime > 0f ? 0f : 1f;
         }
-        if (continueButton != null)
-        {
-            continueButton.interactable = false; // turned on in Update after continueDelay
-        }
-        if (buttonGroup != null)
-        {
-            buttonGroup.alpha = 0f;
-        }
     }
 
     private void Close()
     {
-        if (continueButton != null && EventSystem.current != null &&
-            EventSystem.current.currentSelectedGameObject == continueButton.gameObject)
+        GameObject selected = EventSystem.current?.currentSelectedGameObject;
+        if (selected != null && selected.transform.IsChildOf(popupPanel.transform))
         {
             EventSystem.current.SetSelectedGameObject(null);
         }
@@ -302,7 +334,7 @@ public class DialoguePopup : MonoBehaviour
         }
     }
 
-    // Fades the popup in and turns Continue on once it's been up for a moment. Unscaled time: the game is frozen.
+    // Fade in the controls on unscaled time while gameplay is frozen.
     private void Update()
     {
         if (current == null)
@@ -322,24 +354,20 @@ public class DialoguePopup : MonoBehaviour
             return;
         }
 
-        if (buttonGroup != null && buttonGroup.alpha < 1f)
-        {
-            buttonGroup.alpha = Mathf.Clamp01((shownFor - continueDelay) / ButtonFadeTime);
-        }
+        activeControls.alpha = Mathf.Clamp01((shownFor - continueDelay) / ButtonFadeTime);
 
-        if (continueButton != null && !continueButton.interactable)
+        if (!activeControls.interactable)
         {
-            continueButton.interactable = true;
+            activeControls.interactable = true;
 
-            // Selected, so Enter or Space press Continue as well as the mouse
             if (EventSystem.current != null)
             {
-                EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(defaultButton.gameObject);
             }
         }
 
         // Space, Enter and Escape press Continue too, even if a mouse click took the selection off the button
-        if (ContinueKeyPressed())
+        if (current.upgrades == null && ContinueKeyPressed())
         {
             Continue();
         }

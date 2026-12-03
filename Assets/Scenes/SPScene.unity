@@ -2375,7 +2375,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 768, y: 512}
+  m_SizeDelta: {x: 192, y: 128}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &296531370
 MonoBehaviour:
@@ -13699,7 +13699,7 @@ MonoBehaviour:
   m_CellSize: {x: 64, y: 64}
   m_Spacing: {x: 0, y: 0}
   m_Constraint: 1
-  m_ConstraintCount: 12
+  m_ConstraintCount: 3
 --- !u!43 &1626490098
 Mesh:
   m_ObjectHideFlags: 0
@@ -14294,8 +14294,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c7c3f513d98f6c4eafe9f090a798589, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryController
-  width: 12
-  height: 8
+  width: 3
+  height: 2
   inventoryUI: {fileID: 296531370}
 --- !u!4 &1712713301
 Transform:
