@@ -163,7 +163,7 @@ public class Enemy : MonoBehaviour
                         if (distanceToPlayer <= attackRange)
                         {
                             currentState = State.Attack;
-                            lastAttackTime = Time.time; // first swing waits a full cooldown, gives the player a beat
+                            
                         }
                     }
                 }
