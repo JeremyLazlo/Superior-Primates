@@ -4,7 +4,8 @@ using UnityEngine.AI;
 public class Enemy : MonoBehaviour
 {
     public EnemyManager enemyManager; // Reference to the EnemyManager script
-    private float enemyHealth = 2f; // Enemy's health
+    private float enemyHealth = 4f; // Enemy's health, the shotgun does 2 per blast so this takes 2 blasts to kill
+    private int lastDamageFrame = -1; // frame we last took damage, the shotgun fires 6 pellets in one frame and that should only count as one hit
 
     [Header("References")]
     private NavMeshAgent agent;
@@ -449,6 +450,9 @@ public class Enemy : MonoBehaviour
 
     public void TakeDamage(float damage) // Method to apply damage to the enemy
     {
+        if (lastDamageFrame == Time.frameCount) return; // all the pellets of one blast land in the same frame, only the first one counts
+        lastDamageFrame = Time.frameCount;
+
         enemyHealth -= damage; // Reduce the enemy's health by the damage amount
         if (enemyHealth > 0) PlaySound(hurtSound); // the death sound covers the killing shot
 

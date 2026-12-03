@@ -1,13 +1,14 @@
 using UnityEngine;
 
-// adaptive difficulty: quietly watches how the player is doing and makes the enemies a little easier or harder to match
+// adaptive difficulty: watches how the player is doing and makes the enemies a little easier or harder to match
 // it creates itself when the game starts, so nothing has to be added to the scene
 public class DifficultyManager : MonoBehaviour
 {
     public static DifficultyManager Instance { get; private set; }
 
-    [Header("Current Difficulty (0 = easiest, 1 = hardest, starts in the middle)")]
-    [Range(0f, 1f)] public float difficulty = 0.5f;
+    [Header("Current Difficulty (0 = easiest, 1 = hardest)")]
+    [Range(0f, 1f)] public float difficulty = 0.65f; // where it starts
+    [Range(0f, 1f)] public float baseDifficulty = 0.65f; // where it settles during quiet moments, raised from 0.5 because playtesters said the enemies were too easy
 
     [Header("How the player is judged")]
     public float damageMemorySeconds = 30f; // damage taken fades out of memory over about this long
@@ -17,10 +18,10 @@ public class DifficultyManager : MonoBehaviour
     public float changeSpeed = 0.04f;       // how fast difficulty moves toward its target each second, 0.04 is about 12 seconds to cross half the range
 
     [Header("What difficulty changes (value at easiest, value at hardest)")]
-    public Vector2 speedRange = new Vector2(0.85f, 1.2f);      // chase and investigate speed
-    public Vector2 detectionRange = new Vector2(0.8f, 1.3f);   // how far away enemies notice the player
-    public Vector2 damageRange = new Vector2(0.7f, 1.3f);      // how hard enemy attacks hit
-    public Vector2 aggressionRange = new Vector2(0.8f, 1.25f); // how often enemies attack, higher = shorter wait between attacks
+    public Vector2 speedRange = new Vector2(1.0f, 1.4f);       // chase and investigate speed
+    public Vector2 detectionRange = new Vector2(0.9f, 1.4f);   // how far away enemies notice the player
+    public Vector2 damageRange = new Vector2(0.9f, 1.5f);      // how hard enemy attacks hit
+    public Vector2 aggressionRange = new Vector2(1.0f, 1.5f);  // how often enemies attack, higher = shorter wait between attacks
 
     [Header("Debug")]
     public bool showDebug = true; // small readout in the top right corner, for testing and debug
@@ -84,8 +85,8 @@ public class DifficultyManager : MonoBehaviour
         // dominating = killing things fast without getting hurt much, getting hurt cancels it out
         dominance = Mathf.Clamp01(recentKills / dominatingKills) * (1f - struggle);
 
-        // quiet moments drift back to the middle, struggling pulls toward 0, dominating pulls toward 1
-        float target = 0.5f + 0.5f * (dominance - struggle);
+        // quiet moments drift back to baseDifficulty, struggling pulls toward 0, dominating pulls toward 1
+        float target = Mathf.Clamp01(baseDifficulty + 0.5f * (dominance - struggle));
 
         // move gradually so the player never feels a sudden jump
         difficulty = Mathf.MoveTowards(difficulty, target, changeSpeed * Time.deltaTime);
