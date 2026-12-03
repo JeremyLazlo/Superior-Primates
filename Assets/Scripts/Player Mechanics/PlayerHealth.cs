@@ -48,6 +48,7 @@ public partial class PlayerHealth : MonoBehaviour
         // One slot absorbs the entire hit, regardless of its damage.
         if (shields > 0)
         {
+            DifficultyManager.ReportPlayerDamaged(damage * 0.5f); // DIFFICULTY: a hit the shield absorbed still counts as half a hit, so the adaptive system knows the player is being hit
             shields--;
             RefreshShields();
             return;
