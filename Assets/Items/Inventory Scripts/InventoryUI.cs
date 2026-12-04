@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class InventoryUI : MonoBehaviour
@@ -19,14 +20,41 @@ public class InventoryUI : MonoBehaviour
     private readonly Dictionary<ItemInstance, InventoryItemUI> itemUIs =
         new Dictionary<ItemInstance, InventoryItemUI>();
 
-    private ItemInstance itemBeingDragged;
+    private InventoryItemUI hovered;
+    private InventoryItemUI dragged;
 
     public float CellSize => cellSize;
+    public Inventory Inventory => inventory;
 
     private void OnEnable()
     {
         RefreshItems();
         FitGridToCanvas();
+    }
+
+    private void OnDisable()
+    {
+        hovered = null;
+        dragged = null;
+    }
+
+    // Read shortcuts after the EventSystem has updated the hovered item for this frame.
+    private void LateUpdate()
+    {
+        Keyboard keyboard = Keyboard.current;
+        InventoryItemUI target = dragged != null ? dragged : hovered;
+        if (keyboard == null || target == null || PauseMenu.IsGameplayFrozen)
+            return;
+
+        if (keyboard.dKey.wasPressedThisFrame)
+            inventoryController.TryDropItem(target.Item);
+        else if (keyboard.rKey.wasPressedThisFrame)
+        {
+            if (dragged != null)
+                dragged.RotatePreview();
+            else if (inventory.RotateItem(target.Item))
+                target.RefreshVisual(cellSize);
+        }
     }
 
     private void OnRectTransformDimensionsChange()
@@ -115,6 +143,11 @@ public class InventoryUI : MonoBehaviour
         {
             if (!inventory.Items.Contains(entry.Key))
             {
+                if (hovered == entry.Value)
+                    hovered = null;
+                if (dragged == entry.Value)
+                    dragged = null;
+                entry.Value.gameObject.SetActive(false);
                 Destroy(entry.Value.gameObject);
                 removedItems.Add(entry.Key);
             }
@@ -134,56 +167,28 @@ public class InventoryUI : MonoBehaviour
         return new Vector2Int(x, y);
     }
 
-    public bool CanPlaceAt(ItemInstance item, Vector2Int position)
+    public void SetHovered(InventoryItemUI item, bool inside)
     {
-        if (inventory == null || item == null)
-            return false;
-
-        bool canPlace = inventory.CanPlace(item, position, item);
-
-
-        return canPlace;
+        if (inside)
+            hovered = item;
+        else if (hovered == item)
+            hovered = null;
     }
 
-    public bool TryMoveItem(ItemInstance item, Vector2Int position)
+    public void TryUseHealth(ItemInstance item)
     {
-        if (inventory == null || item == null)
-            return false;
-
-        bool success = inventory.MoveItem(item, position);
-
-        if (success)
-            RefreshItems();
-
-        return success;
+        if (dragged == null && !PauseMenu.IsGameplayFrozen)
+            inventoryController.TryUseHealth(item);
     }
 
-    public void BeginItemDrag(ItemInstance item)
+    public void BeginItemDrag(InventoryItemUI item)
     {
-        itemBeingDragged = item;
+        dragged = item;
     }
 
-    public void EndItemDrag(ItemInstance item)
+    public void EndItemDrag(InventoryItemUI item)
     {
-        if (itemBeingDragged == item)
-            itemBeingDragged = null;
-    }
-
-    public void RotateDraggedItem()
-    {
-        if (inventory == null || itemBeingDragged == null)
-            return;
-
-        bool success = inventory.RotateItem(itemBeingDragged);
-
-        if (success)
-        {
-            if (itemUIs.TryGetValue(
-                itemBeingDragged,
-                out InventoryItemUI itemUI))
-            {
-                itemUI.RefreshSize(cellSize);
-            }
-        }
+        if (dragged == item)
+            dragged = null;
     }
 }

@@ -75,7 +75,16 @@ MonoBehaviour:
       keys:
       - 32
       mouse: 0
-      note: while dragging
+      note: hover or drag
+    - action: Drop item
+      keys:
+      - 18
+      mouse: 0
+      note: hover or drag
+    - action: Use health item
+      keys: []
+      mouse: 3
+      note:
   - heading: Menus
     rows:
     - action: Back

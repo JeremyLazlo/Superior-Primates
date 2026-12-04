@@ -1,7 +1,5 @@
 using UnityEngine;
 
-
-
 public enum Rotation
 {
     Rotation0,
@@ -17,26 +15,28 @@ public class ItemInstance
     public ItemDefinition def;
     public Rotation inventoryRotation;
     public Vector2Int inventoryPosition;
-    public int stackQuantity;
+    public int stackQuantity = 1;
+    public int healAmount;
+    public bool unlocksWeapon;
 
-    public Vector2Int GetRotatedSize()
+    public static Rotation NextRotation(Rotation rotation)
     {
-        if (inventoryRotation == Rotation.Rotation90 ||
-            inventoryRotation == Rotation.Rotation270)
-        {
-            return new Vector2Int(def.itemSize.y, def.itemSize.x);
-        }
-
-        return def.itemSize;
+        return (Rotation)(((int)rotation + 1) % 4);
     }
 
-    public void Rotate()
+    public Vector2Int GetRotatedSize() => GetRotatedSize(inventoryRotation);
+
+    public Vector2Int GetRotatedSize(Rotation rotation)
     {
-        inventoryRotation = (Rotation)(((int)inventoryRotation + 1) % 4);
+        return rotation == Rotation.Rotation90 || rotation == Rotation.Rotation270
+            ? new Vector2Int(def.itemSize.y, def.itemSize.x)
+            : def.itemSize;
+    }
+
+    public ItemInstance CopyStack(int quantity)
+    {
+        ItemInstance copy = (ItemInstance)MemberwiseClone();
+        copy.stackQuantity = quantity;
+        return copy;
     }
 }
-
-
-
-
-

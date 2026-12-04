@@ -39,6 +39,18 @@ public class WeaponLoadout : MonoBehaviour
         }
     }
 
+    public void Remove(ItemDefinition item)
+    {
+        foreach (Gun gun in slots)
+        {
+            if (gun != null && gun.weaponItem != null && gun.weaponItem.itemID == item.itemID)
+                unlocked.Remove(gun);
+        }
+
+        if (equipped != null && !unlocked.Contains(equipped))
+            Equip(System.Array.Find(slots, slot => slot != null && unlocked.Contains(slot)));
+    }
+
     private void Equip(Gun gun)
     {
         if (equipped == gun)
@@ -48,8 +60,10 @@ public class WeaponLoadout : MonoBehaviour
             equipped.SetEquipped(false);
 
         equipped = gun;
-        equipped.SetEquipped(true);
-        ammoHUD.SetGun(equipped.Ammo);
+        IsAiming = false;
+        if (equipped != null)
+            equipped.SetEquipped(true);
+        ammoHUD.SetGun(equipped != null ? equipped.Ammo : null);
     }
 
     private void SelectWeapon(Keyboard keyboard, Mouse mouse)

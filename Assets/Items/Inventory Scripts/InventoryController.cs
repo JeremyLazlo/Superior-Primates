@@ -1,5 +1,6 @@
 
 using System;
+using System.Linq;
 using UnityEngine;
 
 public class InventoryController : MonoBehaviour
@@ -20,32 +21,66 @@ public class InventoryController : MonoBehaviour
 
     public bool TryAddItem(ItemDefinition itemDefinition)
     {
-        if (itemDefinition == null)
+        return Collect(new ItemInstance { def = itemDefinition }) > 0;
+    }
+
+    public int Collect(ItemInstance pickup)
+    {
+        if (pickup?.def == null || pickup.stackQuantity <= 0)
+            return 0;
+
+        if (pickup.healAmount > 0)
         {
-            Debug.LogWarning("Cannot add item: ItemDefinition is missing.");
-            return false;
+            PlayerHealth player = FindAnyObjectByType<PlayerHealth>();
+            if (player == null)
+                return 0;
+            if (player.Heal(pickup.healAmount))
+                return 1;
         }
 
-        ItemInstance newItem = new ItemInstance
-        {
-            def = itemDefinition,
-            inventoryRotation = Rotation.Rotation0,
-            stackQuantity = 1
-        };
-
-        bool success = Inventory.AddItem(newItem);
-
-        if (success)
-        {
-            Debug.Log($"Added {itemDefinition.itemName} to inventory.");
+        int added = Inventory.AddFromPickup(pickup);
+        if (added > 0)
             inventoryUI.RefreshItems();
-        }
-        else
+        return added;
+    }
+
+    public bool TryUseHealth(ItemInstance item)
+    {
+        if (item == null || item.healAmount <= 0 || !Inventory.Items.Contains(item))
+            return false;
+
+        PlayerHealth player = FindAnyObjectByType<PlayerHealth>();
+        if (player == null || !player.Heal(item.healAmount))
+            return false;
+
+        if (--item.stackQuantity == 0)
+            Inventory.RemoveItem(item);
+        inventoryUI.RefreshItems();
+        return true;
+    }
+
+    public bool TryDropItem(ItemInstance item)
+    {
+        if (item?.def == null || !Inventory.Items.Contains(item))
+            return false;
+
+        PlayerInteraction player = FindAnyObjectByType<PlayerInteraction>();
+        if (player == null || !player.TryGetDropPosition(out Vector3 position))
+            return false;
+
+        WorldItemPickup.SpawnDropped(item, position);
+        Inventory.RemoveItem(item);
+
+        if (item.unlocksWeapon && !Inventory.Items.Any(other =>
+            other.unlocksWeapon && other.def.itemID == item.def.itemID))
         {
-            Debug.Log($"Inventory is full. Could not add {itemDefinition.itemName}.");
+            WeaponLoadout loadout = FindAnyObjectByType<WeaponLoadout>();
+            if (loadout != null)
+                loadout.Remove(item.def);
         }
 
-        return success;
+        inventoryUI.RefreshItems();
+        return true;
     }
 
     //Deletes key in inventory when using to unlock door
