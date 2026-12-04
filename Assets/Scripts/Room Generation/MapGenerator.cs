@@ -18,9 +18,9 @@ public class MapGenerator : MonoBehaviour
     void Start()
     {
         levelGen = this.GetComponent<LevelPlacer>();
-        seedGen.setSeed(4095);
-        seed = seedGen.getSeed();
-        //seed = seedGen.generateNewSeed();
+        //seedGen.setSeed(4095);
+        //seed = seedGen.getSeed();
+        seed = seedGen.generateNewSeed();
         if(numberOfLevelsGenerated <= 0)
         {
             //Invalid input for numberOfLevelsGenerated; use default value
@@ -75,8 +75,8 @@ public class MapGenerator : MonoBehaviour
             //Debug.Log("Level index " + levelIndex);
             GameObject levelGenerated = levelGen.spawnLevel(levelIndex);
         }
-        
         Debug.Log(endPos);
+        levelGen.spawnEnd();
     }
 
     //teleports player to starting point of Intro Rooms

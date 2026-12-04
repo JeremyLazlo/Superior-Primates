@@ -27,7 +27,3 @@ public class SeedGenerator : ScriptableObject
     }
 }
 
-/*
-Some Seeds
-4095 (generates the three unique levels used in the beginning)
-*/

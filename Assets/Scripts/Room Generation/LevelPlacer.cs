@@ -6,6 +6,7 @@ public class LevelPlacer : MonoBehaviour
 {
     [SerializeField] private GameObject[] levelList;
     [SerializeField] private GameObject startingLevel;
+    [SerializeField] private GameObject endingLevel;
     private Vector3 endPosition;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -51,6 +52,16 @@ public class LevelPlacer : MonoBehaviour
         Transform findEndPos = startingLevel.transform.GetChild(1); //end position of starting level is (35, 0, 44)
         endPosition = startPos + findEndPos.position;
         return endPosition;
+    }
+
+    public void spawnEnd()
+    {
+        Quaternion levelRot = Quaternion.identity;
+        Transform findStartPos = endingLevel.transform.GetChild(0);
+        Vector3 newLevelShift = -(findStartPos.position);
+
+        Instantiate(endingLevel, (endPosition + newLevelShift), levelRot);
+        endPosition = endPosition + newLevelShift + endingLevel.transform.GetChild(1).position;
     }
 
     //loads all other levels
