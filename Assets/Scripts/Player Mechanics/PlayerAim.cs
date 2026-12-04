@@ -1,9 +1,8 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PlayerAim : MonoBehaviour
 {
-    public Animator shotgunAnimator;
+    [SerializeField] private WeaponLoadout weaponLoadout;
     public Camera playerCamera;
     public MouseLook mouseLook;
 
@@ -17,47 +16,11 @@ public class PlayerAim : MonoBehaviour
 
     public float zoomSpeed = 10f;
 
-    private bool isAiming;
-
-    void Update()
+    void LateUpdate()
     {
-        GetInput();
-        Aim();
-    }
-
-    void GetInput()
-    {
-        if (Mouse.current == null)
-            return;
-
-        isAiming = Mouse.current.rightButton.isPressed;
-    }
-
-    // Aim method to handle aiming logic
-    void Aim()
-    {
-        shotgunAnimator.SetBool("Aim", isAiming);
-
-        // Adjust the camera's field of view and mouse sensitivity based on whether the player is aiming or not
-        if (isAiming)
-        {
-            playerCamera.fieldOfView = Mathf.Lerp(
-                playerCamera.fieldOfView,
-                aimFOV,
-                zoomSpeed * Time.deltaTime
-            );
-
-            mouseLook.sensitivity = aimSensitivity;
-        }
-        else
-        {
-            playerCamera.fieldOfView = Mathf.Lerp(
-                playerCamera.fieldOfView,
-                normalFOV,
-                zoomSpeed * Time.deltaTime
-            );
-
-            mouseLook.sensitivity = normalSensitivity;
-        }
+        bool aiming = weaponLoadout.IsAiming;
+        playerCamera.fieldOfView = Mathf.Lerp(
+            playerCamera.fieldOfView, aiming ? aimFOV : normalFOV, zoomSpeed * Time.deltaTime);
+        mouseLook.sensitivity = aiming ? aimSensitivity : normalSensitivity;
     }
 }

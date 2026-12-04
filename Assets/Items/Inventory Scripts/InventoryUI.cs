@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class InventoryUI : MonoBehaviour
 {
@@ -13,26 +15,90 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private float cellSize = 64f;
 
     private Inventory inventory;
-    private InventoryCellUI[,] cells;
+    private Vector2Int displayedSize;
 
     private readonly Dictionary<ItemInstance, InventoryItemUI> itemUIs =
         new Dictionary<ItemInstance, InventoryItemUI>();
 
-    private bool initialized;
-    private ItemInstance itemBeingDragged;
+    private InventoryItemUI hovered;
+    private InventoryItemUI dragged;
 
     public float CellSize => cellSize;
+    public Inventory Inventory => inventory;
 
-    private void Start()
+    private void OnEnable()
     {
-        InitializeUI();
+        RefreshItems();
+        FitGridToCanvas();
     }
 
-    private void InitializeUI()
+    private void OnDisable()
     {
-        if (initialized)
+        hovered = null;
+        dragged = null;
+    }
+
+    // Read shortcuts after the EventSystem has updated the hovered item for this frame.
+    private void LateUpdate()
+    {
+        Keyboard keyboard = Keyboard.current;
+        InventoryItemUI target = dragged != null ? dragged : hovered;
+        if (keyboard == null || target == null || PauseMenu.IsGameplayFrozen)
             return;
 
+        if (keyboard.dKey.wasPressedThisFrame)
+            inventoryController.TryDropItem(target.Item);
+        else if (keyboard.rKey.wasPressedThisFrame)
+        {
+            if (dragged != null)
+                dragged.RotatePreview();
+            else if (inventory.RotateItem(target.Item))
+                target.RefreshVisual(cellSize);
+        }
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        FitGridToCanvas();
+    }
+
+    private void FitGridToCanvas()
+    {
+        RectTransform grid = (RectTransform)transform;
+        if (grid.parent is not RectTransform canvas || grid.rect.width <= 0f || grid.rect.height <= 0f)
+            return;
+
+        // Scale items and cells together so dragging still uses the same local coordinates.
+        float fit = Mathf.Min(canvas.rect.width / grid.rect.width, canvas.rect.height / grid.rect.height);
+        float scale = Mathf.Min(1f, fit * 0.95f);
+        grid.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    private void RefreshGrid()
+    {
+        Vector2Int size = new Vector2Int(inventory.Width, inventory.Height);
+        if (displayedSize == size)
+            return;
+
+        GridLayoutGroup layout = gridTransform.GetComponent<GridLayoutGroup>();
+        layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        layout.constraintCount = size.x;
+        layout.cellSize = new Vector2(cellSize, cellSize);
+        ((RectTransform)transform).sizeDelta = new Vector2(size.x * cellSize, size.y * cellSize);
+
+        // Adding a column changes the row boundaries of the existing cells.
+        for (int index = 0; index < size.x * size.y; index++)
+        {
+            GameObject cell = index < gridTransform.childCount
+                ? gridTransform.GetChild(index).gameObject
+                : Instantiate(inventoryCellPrefab, gridTransform);
+            cell.GetComponent<InventoryCellUI>().Initialize(new Vector2Int(index % size.x, index / size.x));
+        }
+        displayedSize = size;
+    }
+
+    public void RefreshItems()
+    {
         if (inventoryController == null)
         {
             Debug.LogError("InventoryUI is missing InventoryController.", this);
@@ -40,54 +106,7 @@ public class InventoryUI : MonoBehaviour
         }
 
         inventory = inventoryController.Inventory;
-
-        GenerateGrid();
-        initialized = true;
-
-        RefreshItems();
-    }
-
-    private void GenerateGrid()
-    {
-        cells = new InventoryCellUI[
-            inventory.Width,
-            inventory.Height
-        ];
-
-        for (int y = 0; y < inventory.Height; y++)
-        {
-            for (int x = 0; x < inventory.Width; x++)
-            {
-                GameObject cellObject = Instantiate(
-                    inventoryCellPrefab,
-                    gridTransform
-                );
-
-                InventoryCellUI cellUI =
-                    cellObject.GetComponent<InventoryCellUI>();
-
-                if (cellUI == null)
-                {
-                    Debug.LogError(
-                        "InventoryCell prefab is missing InventoryCellUI.",
-                        cellObject
-                    );
-                    continue;
-                }
-
-                cellUI.Initialize(new Vector2Int(x, y));
-                cells[x, y] = cellUI;
-            }
-        }
-    }
-
-    public void RefreshItems()
-    {
-        if (!initialized)
-        {
-            InitializeUI();
-            return;
-        }
+        RefreshGrid();
 
         foreach (ItemInstance item in inventory.Items)
         {
@@ -107,10 +126,6 @@ public class InventoryUI : MonoBehaviour
 
             if (itemUI == null)
             {
-                Debug.LogError(
-                    "Inventory item prefab is missing InventoryItemUI.",
-                    itemObject
-                );
 
                 Destroy(itemObject);
                 continue;
@@ -128,6 +143,11 @@ public class InventoryUI : MonoBehaviour
         {
             if (!inventory.Items.Contains(entry.Key))
             {
+                if (hovered == entry.Value)
+                    hovered = null;
+                if (dragged == entry.Value)
+                    dragged = null;
+                entry.Value.gameObject.SetActive(false);
                 Destroy(entry.Value.gameObject);
                 removedItems.Add(entry.Key);
             }
@@ -147,61 +167,28 @@ public class InventoryUI : MonoBehaviour
         return new Vector2Int(x, y);
     }
 
-    public bool CanPlaceAt(ItemInstance item, Vector2Int position)
+    public void SetHovered(InventoryItemUI item, bool inside)
     {
-        if (inventory == null || item == null)
-            return false;
-
-        bool canPlace = inventory.CanPlace(item, position, item);
-
-        Debug.Log(
-            $"Placement preview: {item.def.itemName} at {position} = {canPlace}"
-        );
-
-        return canPlace;
+        if (inside)
+            hovered = item;
+        else if (hovered == item)
+            hovered = null;
     }
 
-    public bool TryMoveItem(ItemInstance item, Vector2Int position)
+    public void TryUseHealth(ItemInstance item)
     {
-        if (inventory == null || item == null)
-            return false;
-
-        bool success = inventory.MoveItem(item, position);
-
-        if (success)
-            RefreshItems();
-
-        return success;
+        if (dragged == null && !PauseMenu.IsGameplayFrozen)
+            inventoryController.TryUseHealth(item);
     }
 
-    public void BeginItemDrag(ItemInstance item)
+    public void BeginItemDrag(InventoryItemUI item)
     {
-        itemBeingDragged = item;
+        dragged = item;
     }
 
-    public void EndItemDrag(ItemInstance item)
+    public void EndItemDrag(InventoryItemUI item)
     {
-        if (itemBeingDragged == item)
-            itemBeingDragged = null;
-    }
-
-    public void RotateDraggedItem()
-    {
-        if (inventory == null || itemBeingDragged == null)
-            return;
-
-        bool success = inventory.RotateItem(itemBeingDragged);
-
-        if (success)
-        {
-            if (itemUIs.TryGetValue(
-                itemBeingDragged,
-                out InventoryItemUI itemUI))
-            {
-                // Update the dimensions without resetting
-                // the item's current drag position.
-                itemUI.RefreshSize(cellSize);
-            }
-        }
+        if (dragged == item)
+            dragged = null;
     }
 }

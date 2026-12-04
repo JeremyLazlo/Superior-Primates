@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df454438086c4023a7f22cf0e6446af1, type: 3}
+  m_Name: Controls
+  m_EditorClassIdentifier: Assembly-CSharp::ControlsData
+  sections:
+  - heading: Playing
+    rows:
+    - action: Move
+      keys:
+      - 37
+      - 15
+      - 33
+      - 18
+      mouse: 0
+      note: 
+    - action: Look around
+      keys: []
+      mouse: 1
+      note: 
+    - action: Fire
+      keys: []
+      mouse: 2
+      note: 
+    - action: Aim
+      keys: []
+      mouse: 3
+      note: hold
+    - action: Reload
+      keys:
+      - 32
+      mouse: 0
+      note: 
+    - action: Switch weapon
+      keys:
+      - 41
+      - 42
+      mouse: 0
+      note: 
+    - action: Next / previous weapon
+      keys: []
+      mouse: 4
+      note: 
+    - action: Pick up item
+      keys:
+      - 19
+      mouse: 0
+      note: 
+    - action: Pause / resume
+      keys:
+      - 60
+      mouse: 0
+      note: 
+  - heading: Inventory
+    rows:
+    - action: Open / close
+      keys:
+      - 3
+      mouse: 0
+      note: 
+    - action: Move item
+      keys: []
+      mouse: 2
+      note: drag
+    - action: Rotate item
+      keys:
+      - 32
+      mouse: 0
+      note: hover or drag
+    - action: Drop item
+      keys:
+      - 18
+      mouse: 0
+      note: hover or drag
+    - action: Use health item
+      keys: []
+      mouse: 3
+      note:
+  - heading: Menus
+    rows:
+    - action: Back
+      keys:
+      - 60
+      mouse: 0
+      note: 

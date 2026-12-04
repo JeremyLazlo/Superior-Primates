@@ -43,18 +43,29 @@ public class AmmoHUD : MonoBehaviour
             Debug.LogWarning("AmmoHUD: use one segment Image for each Max Ammo slot.", this);
     }
 
+    public void SetGun(GunAmmo ammo)
+    {
+        if (isActiveAndEnabled && gunAmmo != null)
+            gunAmmo.AmmoChanged -= Refresh;
+        gunAmmo = ammo;
+        if (isActiveAndEnabled && gunAmmo != null)
+            gunAmmo.AmmoChanged += Refresh;
+        Refresh();
+    }
+
     public void Refresh()
     {
-        if (gunAmmo == null || originalMaterials == null)
+        if (originalMaterials == null)
             return;
 
+        int loaded = gunAmmo != null ? gunAmmo.currentAmmo : 0;
         for (int i = 0; i < segments.Length; i++)
         {
             if (segments[i] == null)
                 continue;
 
             // Full shells remain on the left; the rightmost orange shell empties first.
-            segments[i].material = i < gunAmmo.currentAmmo || emptyMaterial == null
+            segments[i].material = i < loaded || emptyMaterial == null
                 ? originalMaterials[i] : emptyMaterial;
         }
     }

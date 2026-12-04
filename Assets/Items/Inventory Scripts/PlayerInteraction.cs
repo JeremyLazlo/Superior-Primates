@@ -16,6 +16,53 @@ public class PlayerInteraction : MonoBehaviour
 
     private WorldItemPickup currentPickup;
 
+    // Search outward to either side if the spot in front is blocked or already occupied.
+    private static readonly float[] DropAngles = { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 135f, -135f, 180f };
+
+    public bool TryGetDropPosition(out Vector3 position)
+    {
+        position = default;
+        if (playerCamera == null)
+            return false;
+
+        Vector3 eye = playerCamera.transform.position;
+        foreach (float angle in DropAngles)
+        {
+            Vector3 direction = Quaternion.Euler(0f, angle, 0f) * transform.forward;
+            Vector3 origin = transform.position + direction * 1.5f;
+            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit floor, interactionDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || floor.normal.y < 0.7f)
+                continue;
+
+            Vector3 candidate = floor.point + Vector3.up * 0.36f;
+            if (Vector3.Distance(eye, candidate) > interactionDistance ||
+                Physics.Linecast(eye, candidate, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                Physics.Linecast(transform.position, candidate, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                continue;
+
+            // Ignore room triggers, but leave enough room to target each dropped item separately.
+            bool blocked = false;
+            foreach (Collider obstacle in Physics.OverlapSphere(candidate, 0.32f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+            {
+                if (obstacle == floor.collider || obstacle.transform.IsChildOf(transform))
+                    continue;
+                if (!obstacle.isTrigger || obstacle.GetComponentInParent<WorldItemPickup>() != null)
+                {
+                    blocked = true;
+                    break;
+                }
+            }
+
+            if (!blocked)
+            {
+                position = candidate;
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void Start()
     {
         HidePrompt();
@@ -67,7 +114,7 @@ public class PlayerInteraction : MonoBehaviour
 
         if (currentPickup != null)
         {
-            ShowPrompt(currentPickup.ItemDefinition);
+            ShowPrompt(currentPickup);
         }
         else
         {
@@ -75,16 +122,13 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    private void ShowPrompt(ItemDefinition itemDefinition)
+    private void ShowPrompt(WorldItemPickup pickup)
     {
         if (promptText == null)
             return;
 
-        string itemName = itemDefinition != null
-            ? itemDefinition.itemName
-            : "Item";
-
-        promptText.text = $"Press E to Pick Up {itemName}";
+        string itemName = pickup.ItemDefinition != null ? pickup.ItemDefinition.itemName : "Item";
+        promptText.text = pickup.PickupBlockedMessage ?? $"Press {interactionKey} to Pick Up {itemName}";
         promptText.gameObject.SetActive(true);
     }
 

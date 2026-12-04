@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using UnityEngine.TextCore.Text;
 
 //Responsible for generating the entire map
 public class MapGenerator : MonoBehaviour
@@ -12,7 +14,7 @@ public class MapGenerator : MonoBehaviour
     private Queue<int> levelsToMake = new Queue<int>();
     //private Queue<GameObject> levelsPlaced = new Queue<GameObject>();   //In case unloading is needed
 
-    // Generate seed and place levels
+    //Get number of levels to generate
     void Start()
     {
         levelGen = this.GetComponent<LevelPlacer>();
@@ -22,6 +24,7 @@ public class MapGenerator : MonoBehaviour
         if(numberOfLevelsGenerated <= 0)
         {
             //Invalid input for numberOfLevelsGenerated; use default value
+            Debug.LogWarning("Invalid number of levels to be generated, using 4");
             numberOfLevelsGenerated = 4;
         }
         if(levelsPreloaded < 4)
@@ -80,6 +83,9 @@ public class MapGenerator : MonoBehaviour
     void spawnAtStart()
     {
         GameObject player = GameObject.Find("Player");
+        CharacterController controller = player.GetComponent<CharacterController>();
+        controller.enabled = false;
         player.transform.position = levelGen.getSpawnLocation() + new Vector3(0, 1.75f, 0);
+        controller.enabled = true;
     }
 }

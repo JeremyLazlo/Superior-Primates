@@ -1,54 +1,43 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class LockedDoor : MonoBehaviour
 {
-
     public Animator doorAnim;
     [SerializeField] private InventoryController inventoryController;
-    private bool isLocked = true;
+    private bool isUnlocked;
 
-    void Start()
+    private void OnTriggerEnter(Collider other)
     {
-        //IS NOT CALLED FOR SOME REASON FOR LOCKED DOORS IN PREFABS
-        Debug.Log("Calling Start in LockedDoor");
-        GameObject temp = GameObject.FindGameObjectWithTag("InvController");
-        inventoryController = temp.GetComponent<InventoryController>();
-    }
+        if (isUnlocked || !other.CompareTag("Player"))
+            return;
 
-    void Update()
-    {
-        
-    }
+        if (inventoryController == null)
+            inventoryController = FindAnyObjectByType<InventoryController>();
 
-    //Attempt to open locked door when approached
-    void OnTriggerEnter(Collider other)
-    {
-        //Fetch inventory controller if not already done (bad fix)
-        if(inventoryController == null)
+        if (inventoryController == null || doorAnim == null)
         {
-            inventoryController = GameObject.FindGameObjectWithTag("InvController").GetComponent<InventoryController>();
-            Debug.LogWarning("InventoryController missing for LockedDoor, had to fetch.");
+            Debug.LogError("Locked door needs an inventory and door animator.", this);
+            return;
         }
-        if(other.CompareTag("Player"))
+
+        ItemInstance key = inventoryController.FindItem("Key");
+        if (key == null)
+            return;
+
+        PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
+        WeaponLoadout weapons = FindAnyObjectByType<WeaponLoadout>();
+        if (health == null || weapons == null)
         {
-            if(inventoryController == null)
-            {
-                Debug.LogError("Missing InventoryController for LockedDoor.");
-                return;
-            }
-            if(isLocked)   //Check that door is closed
-            {
-                //Open door if key is present
-                ItemInstance key = inventoryController.FindItem("Key");
-                if(key != null )
-                {
-                    inventoryController.UseKey(key);
-                    isLocked = false;
-                    doorAnim.SetTrigger("OpenDoor");
-                }
-            }
-            
+            Debug.LogError("Door upgrades need player health and a weapon loadout.", this);
+            return;
         }
+
+        // Reserve the reward before consuming the key. Multiple doors can queue choices.
+        if (!DialoguePopup.TryShowDoorUpgrade(weapons.IncreaseDamage, health.IncreaseMaxHealth, inventoryController.ExpandGrid))
+            return;
+
+        isUnlocked = true;
+        inventoryController.UseKey(key);
+        doorAnim.SetTrigger("OpenDoor");
     }
 }

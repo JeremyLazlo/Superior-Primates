@@ -32,10 +32,7 @@ public class EnemyProjectile : MonoBehaviour
                 PlayerHealth health = hit.collider.GetComponentInParent<PlayerHealth>();
 
                 if (health != null)
-                {
                     health.DamagePlayer(damage);
-                    Debug.Log("Projectile hit player for " + damage + " damage!"); // Prints message to console when the projectile hits the player
-                }
 
                 Destroy(gameObject); // hit the player or a wall -> projectile is destroyed
                 return;

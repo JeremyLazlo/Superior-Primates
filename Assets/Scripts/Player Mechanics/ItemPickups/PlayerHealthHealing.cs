@@ -4,6 +4,13 @@ using UnityEngine;
 // This works because PlayerHealth.cs is partial
 public partial class PlayerHealth
 {
+    public void IncreaseMaxHealth()
+    {
+        int bonus = Mathf.Max(1, Mathf.RoundToInt(maxHealth * 0.1f));
+        maxHealth += bonus;
+        Heal(bonus);
+    }
+
     // Adds health, never above maxHealth. Returns false if health was already full.
     public bool Heal(int amount)
     {

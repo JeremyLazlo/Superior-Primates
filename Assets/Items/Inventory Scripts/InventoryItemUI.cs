@@ -1,238 +1,121 @@
-
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class InventoryItemUI : MonoBehaviour,
-    IPointerClickHandler,
-    IBeginDragHandler,
-    IDragHandler,
-    IEndDragHandler
+    IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler,
+    IBeginDragHandler, IDragHandler, IEndDragHandler
 {
-    private Image image;
-    private ItemInstance item;
+    public ItemInstance Item { get; private set; }
+
     private InventoryUI inventoryUI;
     private RectTransform itemRect;
+    private Image image;
 
-    private Vector2 originalAnchoredPosition;
-    private Vector2 dragOffset;
-
+    // The grid still owns the original cells until the player releases a valid preview.
     private bool isDragging;
+    private Rotation previewRotation;
+    private Vector2 pointer;
+    private Vector2 grabOffset;
+    private Vector2Int previewPosition;
 
-    private void Awake()
+    public void Initialize(ItemInstance item, InventoryUI ui)
     {
-        itemRect = GetComponent<RectTransform>();
-        image = GetComponent<Image>();
-
-        Debug.Log(
-            $"InventoryItemUI Awake | " +
-            $"GameObject: {gameObject.name} | " +
-            $"RectTransform found: {itemRect != null} | " +
-            $"Image found: {image != null}",
-            this
-        );
-    }
-
-    public void Initialize(ItemInstance item, InventoryUI inventoryUI)
-    {
-        if (image == null)
-            image = GetComponentInChildren<Image>(true);
-
-        if (item == null || item.def == null || image == null)
-        {
-            Debug.LogError(
-                "InventoryItemUI could not initialize. " +
-                "Check the item, definition, and Image component.",
-                this
-            );
-            return;
-        }
-
-        this.item = item;
-        this.inventoryUI = inventoryUI;
-
+        Item = item;
+        inventoryUI = ui;
+        itemRect = (RectTransform)transform;
+        image = GetComponentInChildren<Image>(true);
         image.sprite = item.def.itemIcon;
         image.raycastTarget = true;
     }
 
+    public void OnPointerEnter(PointerEventData eventData) => inventoryUI.SetHovered(this, true);
+    public void OnPointerExit(PointerEventData eventData) => inventoryUI.SetHovered(this, false);
+
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left)
-            return;
-
-        // Item selection and cell highlighting have been removed.
+        if (eventData.button == PointerEventData.InputButton.Right)
+            inventoryUI.TryUseHealth(Item);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left)
-            return;
-
-        if (item == null || inventoryUI == null || itemRect == null)
+        if (eventData.button != PointerEventData.InputButton.Left ||
+            !TryLocalPoint(eventData.pressPosition, eventData, out Vector2 press))
             return;
 
         isDragging = true;
-        inventoryUI.BeginItemDrag(item);
-
-        originalAnchoredPosition = itemRect.anchoredPosition;
-
-        RectTransform parentRect =
-            itemRect.parent as RectTransform;
-
-        if (parentRect != null &&
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                parentRect,
-                eventData.position,
-                eventData.pressEventCamera,
-                out Vector2 localPointerPosition))
-        {
-            dragOffset = itemRect.anchoredPosition -
-                         localPointerPosition;
-        }
-        else
-        {
-            dragOffset = Vector2.zero;
-        }
-
+        inventoryUI.BeginItemDrag(this);
+        previewRotation = Item.inventoryRotation;
+        grabOffset = press - itemRect.anchoredPosition;
         itemRect.SetAsLastSibling();
+        OnDrag(eventData);
+    }
+
+    private bool TryLocalPoint(Vector2 screenPoint, PointerEventData eventData, out Vector2 local)
+    {
+        return RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            (RectTransform)itemRect.parent, screenPoint, eventData.pressEventCamera, out local);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging)
-            return;
+        if (isDragging && TryLocalPoint(eventData.position, eventData, out pointer))
+            ShowPreview();
+    }
 
-        RectTransform parentRect =
-            itemRect.parent as RectTransform;
+    public void RotatePreview()
+    {
+        // Rotate around the point held by the mouse. Local Y runs upward from the top left.
+        float height = Item.GetRotatedSize(previewRotation).y * inventoryUI.CellSize;
+        grabOffset = new Vector2(height + grabOffset.y, -grabOffset.x);
+        previewRotation = ItemInstance.NextRotation(previewRotation);
+        ShowPreview();
+    }
 
-        if (parentRect == null)
-            return;
-
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            parentRect,
-            eventData.position,
-            eventData.pressEventCamera,
-            out Vector2 localPointerPosition))
-        {
-            return;
-        }
-
-        // Calculate the proposed item position.
-        Vector2 proposedPosition =
-            localPointerPosition + dragOffset;
-
-        // Convert the position to inventory grid coordinates.
-        Vector2Int gridPosition =
-            inventoryUI.GetGridPosition(proposedPosition);
-
-        // Snap the item's top-left corner to the grid.
-        itemRect.anchoredPosition = new Vector2(
-            gridPosition.x * inventoryUI.CellSize,
-            -gridPosition.y * inventoryUI.CellSize
-        );
+    private void ShowPreview()
+    {
+        previewPosition = inventoryUI.GetGridPosition(pointer - grabOffset);
+        bool fits = inventoryUI.Inventory.CanPlace(Item, previewPosition, Item, previewRotation);
+        Draw(previewPosition, previewRotation, inventoryUI.CellSize, fits);
     }
 
     public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!isDragging || eventData.button != PointerEventData.InputButton.Left)
+            return;
+
+        OnDrag(eventData);
+        isDragging = false;
+        inventoryUI.EndItemDrag(this);
+        inventoryUI.Inventory.MoveItem(Item, previewPosition, previewRotation);
+        RefreshVisual(inventoryUI.CellSize);
+    }
+
+    private void OnDisable()
     {
         if (!isDragging)
             return;
 
         isDragging = false;
-        inventoryUI.EndItemDrag(item);
-
-        Vector2Int targetPosition =
-            inventoryUI.GetGridPosition(itemRect.anchoredPosition);
-
-        // Attempt to move the item in the actual inventory data.
-        bool moved =
-            inventoryUI.TryMoveItem(item, targetPosition);
-
-        if (!moved)
-        {
-            // Invalid move: restore the original visual position.
-            itemRect.anchoredPosition = originalAnchoredPosition;
-        }
-        else
-        {
-            // Successful move: refresh from inventory data.
-            RefreshVisual(inventoryUI.CellSize);
-        }
+        inventoryUI.EndItemDrag(this);
     }
 
     public void RefreshVisual(float cellSize)
     {
-        // Ensure the component references are initialized.
-        if (itemRect == null)
-            itemRect = GetComponent<RectTransform>();
-
-        if (image == null)
-            image = GetComponent<Image>();
-
-        if (item == null || item.def == null || itemRect == null)
-        {
-            Debug.LogError(
-                "RefreshVisual failed: " +
-                $"Item missing: {item == null}, " +
-                $"Definition missing: {item == null || item.def == null}, " +
-                $"RectTransform missing: {itemRect == null}",
-                this
-            );
-
-            return;
-        }
-
-        Vector2Int size = item.GetRotatedSize();
-
-        // Enforce the top-left coordinate convention.
-        itemRect.anchorMin = new Vector2(0f, 1f);
-        itemRect.anchorMax = new Vector2(0f, 1f);
-        itemRect.pivot = new Vector2(0f, 1f);
-
-        itemRect.sizeDelta = new Vector2(
-            size.x * cellSize,
-            size.y * cellSize
-        );
-
-        itemRect.anchoredPosition = new Vector2(
-            item.inventoryPosition.x * cellSize,
-            -item.inventoryPosition.y * cellSize
-        );
-
-        Debug.Log(
-            $"RefreshVisual successful | " +
-            $"Item: {item.def.itemName} | " +
-            $"Inventory position: {item.inventoryPosition} | " +
-            $"UI position: {itemRect.anchoredPosition} | " +
-            $"Cell size: {cellSize}",
-            this
-        );
+        Draw(Item.inventoryPosition, Item.inventoryRotation, cellSize, true);
     }
 
-    private void Update()
+    private void Draw(Vector2Int position, Rotation rotation, float cellSize, bool fits)
     {
-        if (!isDragging)
-            return;
+        itemRect.sizeDelta = (Vector2)Item.GetRotatedSize(rotation) * cellSize;
+        itemRect.anchoredPosition = new Vector2(position.x, -position.y) * cellSize;
 
-        if (Keyboard.current == null)
-            return;
-
-        if (Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            inventoryUI.RotateDraggedItem();
-        }
-    }
-
-    public void RefreshSize(float cellSize)
-    {
-        if (item == null || itemRect == null)
-            return;
-
-        Vector2Int size = item.GetRotatedSize();
-
-        itemRect.sizeDelta = new Vector2(
-            size.x * cellSize,
-            size.y * cellSize
-        );
+        RectTransform icon = image.rectTransform;
+        icon.anchorMin = icon.anchorMax = icon.pivot = new Vector2(0.5f, 0.5f);
+        icon.anchoredPosition = Vector2.zero;
+        icon.sizeDelta = (Vector2)Item.def.itemSize * cellSize;
+        icon.localRotation = Quaternion.Euler(0f, 0f, -(int)rotation * 90f);
+        image.color = fits ? Color.white : new Color(1f, 0.35f, 0.35f, 0.8f);
     }
 }

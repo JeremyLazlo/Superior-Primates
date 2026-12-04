@@ -1,9 +1,12 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(GunAmmo))]
+[DefaultExecutionOrder(100)]
 public class Gun : MonoBehaviour
 {
+    public ItemDefinition weaponItem;
+    public bool holdToFire = true;
     public float range = 20f;
     public float verticalRange = 5f;
     public float fireRate = 1f;
@@ -13,8 +16,10 @@ public class Gun : MonoBehaviour
     public LayerMask raycastLayerMask;
     public EnemyManager enemyManager;
     public Animator weaponAnimator;
+    [Tooltip("Optional icon shown on the ammo HUD while this weapon is equipped.")]
+    [SerializeField] private GameObject hudIcon;
 
-    [Header("Shotgun")]
+    [Header("Shot Pattern")]
     public Camera playerCamera;
     public int bulletsPerShot = 6;
 
@@ -23,19 +28,25 @@ public class Gun : MonoBehaviour
 
     [Header("Bullet Trails")]
     public Transform muzzlePoint;
+    [SerializeField] private SpriteMuzzle spriteMuzzle;
     public TrailRenderer bulletTrailPrefab;
     public float trailSpeed = 100f;
 
+    [Header("Surface Hits")]
+    [SerializeField] private GameObject wallImpactPrefab;
+
     private float nextTimeToFire;
     private BoxCollider gunTrigger;
-    private bool shootingEnabled = false;
-    private bool inventoryAllowsShooting = true;
+    private bool equipped;
+    private int pendingShots;
+
+    public GunAmmo Ammo { get; private set; }
 
     private void Awake()
     {
-        SetShootingEnabled(false);
+        Ammo = GetComponent<GunAmmo>();
+        SetEquipped(false);
     }
-
 
     void Start()
     {
@@ -47,52 +58,20 @@ public class Gun : MonoBehaviour
         }
     }
 
-    void Update()
+    public void SetEquipped(bool value)
     {
-        if (!shootingEnabled ||
-            !inventoryAllowsShooting ||
-            Time.timeScale <= 0f)
-            return;
-
-        if (Mouse.current == null)
-            return;
-
-        if (Mouse.current.leftButton.isPressed &&
-            Time.time >= nextTimeToFire)
-        {
-            Fire();
-        }
+        equipped = value;
+        Ammo.SetShootingEnabled(value);
+        if (weaponAnimator != null)
+            weaponAnimator.gameObject.SetActive(value);
+        if (hudIcon != null)
+            hudIcon.SetActive(value);
     }
 
-    public void SetShootingEnabled(bool enabled)
+    public void TryFire()
     {
-        shootingEnabled = enabled;
-
-        if (TryGetComponent(out GunAmmo ammo))
-            ammo.SetShootingEnabled(enabled);
-
-        Debug.Log(
-            $"Gun shooting set to {enabled} on {gameObject.name}",
-            this
-        );
-    }
-
-    public void SetInventoryAllowsShooting(bool allowed)
-    {
-        inventoryAllowsShooting = allowed;
-    }
-
-    void Fire()
-    {
-        Debug.Log(
-        $"Fire() called on {gameObject.name}. " +
-        $"Shooting enabled: {shootingEnabled}"
-        );
-
-        if (playerCamera == null)
+        if (!equipped || playerCamera == null || Time.time < nextTimeToFire || !Ammo.TryUseRound())
             return;
-        // out of ammo
-        if (TryGetComponent(out GunAmmo ammo) && !ammo.TryUseRound()) return;
 
         nextTimeToFire = Time.time + fireRate;
 
@@ -105,14 +84,26 @@ public class Gun : MonoBehaviour
             shotAudio.Play();
         }
 
+        pendingShots++;
+        if (Ammo.currentAmmo == 0)
+            Ammo.TryStartReload();
+    }
+
+    // The camera zoom and animated HUD pose have both settled by this point.
+    private void LateUpdate()
+    {
+        while (pendingShots > 0)
+        {
+            pendingShots--;
+            TraceShot();
+        }
+    }
+
+    private void TraceShot()
+    {
         Transform aim = playerCamera.transform;
-
-        Vector3 trailStart = muzzlePoint != null
-            ? muzzlePoint.position
-            : aim.position;
-
-        float spreadRadius =
-            Mathf.Tan(spreadAngle * Mathf.Deg2Rad);
+        float spreadRadius = Mathf.Tan(spreadAngle * Mathf.Deg2Rad);
+        bool aiming = spriteMuzzle != null && weaponAnimator != null && weaponAnimator.GetBool("Aim");
 
         for (int i = 0; i < bulletsPerShot; i++)
         {
@@ -125,6 +116,7 @@ public class Gun : MonoBehaviour
             ).normalized;
 
             Vector3 endPoint = aim.position + direction * range;
+            SurfaceHit surfaceHit = default;
 
             if (Physics.Raycast(
                 aim.position,
@@ -140,17 +132,24 @@ public class Gun : MonoBehaviour
 
                 if (enemy != null)
                     enemy.TakeDamage(damage);
+                else if (wallImpactPrefab != null && hit.collider.GetComponentInParent<WorldItemPickup>() == null)
+                    surfaceHit = new SurfaceHit(hit);
             }
 
             if (bulletTrailPrefab != null)
-                StartCoroutine(SpawnTrail(trailStart, endPoint));
-        }
+            {
+                Vector3 start = muzzlePoint != null ? muzzlePoint.position : aim.position;
+                if (spriteMuzzle != null && spriteMuzzle.isActiveAndEnabled)
+                    start = spriteMuzzle.GetTrailStart(playerCamera, aiming, endPoint);
 
-        if (ammo != null && ammo.currentAmmo == 0)
-            ammo.TryStartReload();
+                StartCoroutine(SpawnTrail(start, endPoint, surfaceHit));
+            }
+            else
+                surfaceHit.Show(wallImpactPrefab);
+        }
     }
 
-    IEnumerator SpawnTrail(Vector3 startPoint, Vector3 endPoint)
+    private IEnumerator SpawnTrail(Vector3 startPoint, Vector3 endPoint, SurfaceHit surfaceHit)
     {
         TrailRenderer trail = Instantiate(
             bulletTrailPrefab,
@@ -163,8 +162,7 @@ public class Gun : MonoBehaviour
         trail.emitting = true;
         trail.AddPosition(startPoint);
 
-        while (Vector3.Distance(
-            trail.transform.position, endPoint) > 0.001f)
+        while (trail.transform.position != endPoint)
         {
             trail.transform.position = Vector3.MoveTowards(
                 trail.transform.position,
@@ -173,11 +171,43 @@ public class Gun : MonoBehaviour
             );
 
             trail.AddPosition(trail.transform.position);
-            yield return null;
+            if (trail.transform.position != endPoint)
+                yield return null;
         }
 
+        surfaceHit.Show(wallImpactPrefab);
         trail.emitting = false;
         Destroy(trail.gameObject, trail.time);
+    }
+
+    private readonly struct SurfaceHit
+    {
+        private readonly Transform surface;
+        private readonly Vector3 localPoint;
+        private readonly Vector3 localNormal;
+
+        public SurfaceHit(RaycastHit hit)
+        {
+            surface = hit.collider.transform;
+            localPoint = surface.InverseTransformPoint(hit.point);
+            localNormal = surface.InverseTransformDirection(hit.normal);
+        }
+
+        public void Show(GameObject prefab)
+        {
+            if (surface == null)
+                return;
+
+            Vector3 normal = surface.TransformDirection(localNormal);
+            Vector3 position = surface.TransformPoint(localPoint) + normal * 0.005f;
+            GameObject impact = Instantiate(prefab, position, Quaternion.LookRotation(normal));
+            impact.transform.SetParent(surface, true);
+        }
+    }
+
+    private void OnDisable()
+    {
+        pendingShots = 0;
     }
 
     private void OnTriggerEnter(Collider other)
