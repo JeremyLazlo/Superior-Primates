@@ -10,6 +10,17 @@ public class LockedDoor : MonoBehaviour
     [Range(0f, 1f)] public float openVolume = 1f;
     [SerializeField] private InventoryController inventoryController;
     private bool isUnlocked;
+    public Transform doorObj;
+    private ChangeDoorMat doorMatChanger;
+
+    public void Start()
+    {
+        if(!doorObj)
+        {
+            doorObj = transform.GetChild(1);
+        }
+        doorMatChanger = GetComponentInChildren<ChangeDoorMat>();
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -43,6 +54,10 @@ public class LockedDoor : MonoBehaviour
 
         isUnlocked = true;
         inventoryController.UseKey(key);
+        if(!doorMatChanger)
+            doorMatChanger = GetComponentInChildren<ChangeDoorMat>();
+        if(doorMatChanger)
+            doorMatChanger.changeToUnlock();
         doorAnim.SetTrigger("OpenDoor");
 
         // sound: click first, then the door sliding open
