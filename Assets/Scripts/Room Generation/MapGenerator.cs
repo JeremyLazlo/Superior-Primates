@@ -7,21 +7,33 @@ using UnityEngine.TextCore.Text;
 public class MapGenerator : MonoBehaviour
 {
     public int numberOfLevelsGenerated = 4;
+    public int levelsPreloaded = 4;
     public SeedGenerator seedGen;
     private LevelPlacer levelGen;
     private int seed;
-    //private Queue<GameObject> levelsPlaced = new Queue<GameObject>();
+    private Queue<int> levelsToMake = new Queue<int>();
+    //private Queue<GameObject> levelsPlaced = new Queue<GameObject>();   //In case unloading is needed
 
     //Get number of levels to generate
     void Start()
     {
-        
+        levelGen = this.GetComponent<LevelPlacer>();
+        seedGen.setSeed(4095);
+        seed = seedGen.getSeed();
+        //seed = seedGen.generateNewSeed();
         if(numberOfLevelsGenerated <= 0)
         {
             //Invalid input for numberOfLevelsGenerated; use default value
             Debug.LogWarning("Invalid number of levels to be generated, using 4");
             numberOfLevelsGenerated = 4;
         }
+        if(levelsPreloaded < 4)
+        {
+            //Invalid input for levelsPreloaded; use default value
+            levelsPreloaded = 4;
+        }
+        GenerateLevels(levelsPreloaded);
+        spawnAtStart(); //teleport player to start
     }
 
     // Update is called once per frame
@@ -30,41 +42,38 @@ public class MapGenerator : MonoBehaviour
         
     }
 
-    void OnEnable()
+    // Create queue of level indexes to generate
+    void initLevelsToMake()
     {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
- 
-    void OnDisable()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
+        int levelListLen = levelGen.getNumLevels();
+
+        for(int i=0; i<numberOfLevelsGenerated; i++)
+        {
+            levelsToMake.Enqueue(Random.Range(0, levelListLen));
+        }
     }
 
-    //Generate levels and spawn player at start
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        seedGen.setSeed(4095);
-        seed = seedGen.getSeed();
-        //seedGen.generateNewSeed();
-        levelGen = this.GetComponent<LevelPlacer>();
-        GenerateLevels(numberOfLevelsGenerated);
-        spawnAtStart(); //teleport player to start
-    }
-
+    // Initial placement of levels in world
     void GenerateLevels(int numLevels)
     {
-        //places levels in world
+        
         Debug.Log("Using seed " + seed);
         Random.InitState(seed);
         int levelIndex = 0; //index for levelList
+        initLevelsToMake();
         Vector3 endPos = levelGen.spawnStart();  //spawn intro room
         Debug.Log(endPos);
-        for(int i=0; i<numLevels; i++)
+
+        //Generate levels using ids from queue
+        for(int i=0; i<levelsPreloaded; i++)
         {
-            //Choose random level in levelList
-            levelIndex = Random.Range(0, levelGen.getNumLevels());
-            Debug.Log("Level index " + levelIndex);
-            endPos = levelGen.spawnLevel(levelIndex, endPos);
+            if(levelsToMake.Count == 0)
+            {
+                break;
+            }
+            levelIndex = levelsToMake.Dequeue();
+            //Debug.Log("Level index " + levelIndex);
+            GameObject levelGenerated = levelGen.spawnLevel(levelIndex);
         }
         
         Debug.Log(endPos);
