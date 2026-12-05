@@ -22,6 +22,8 @@ public class ShieldPickup : WorldItemPickup
         if (!isActiveAndEnabled || Player == null || !Player.RestoreShields(slotsRestored))
             return false;
 
+        PlayPickupSound(); // sound: shields skip the base TryPickup, so they play the item sound here
+
         gameObject.SetActive(false);
         Destroy(gameObject);
         return true;

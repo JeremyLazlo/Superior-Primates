@@ -1060,6 +1060,9 @@ MonoBehaviour:
   itemDefinition: {fileID: 11400000, guid: ce4c77371f5400d439834a9cfe2b881a, type: 2}
   unlocksWeapon: 0
   weaponLoadout: {fileID: 0}
+  itemPickupSound: {fileID: 0}
+  weaponPickupSound: {fileID: 0}
+  pickupVolume: 1
 --- !u!1 &703641133194124058
 GameObject:
   m_ObjectHideFlags: 0
@@ -5121,6 +5124,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   doorAnim: {fileID: 5420430231166442781}
+  openSound: {fileID: 0}
+  openVolume: 1
 --- !u!1 &1011488352624813826
 GameObject:
   m_ObjectHideFlags: 0
@@ -17004,6 +17009,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   doorAnim: {fileID: 3873842511759169074}
+  openSound: {fileID: 0}
+  openVolume: 1
 --- !u!1 &3245761971405809917
 GameObject:
   m_ObjectHideFlags: 0
@@ -18739,12 +18746,13 @@ MonoBehaviour:
   retreatDistance: 4
   projectilePrefab: {fileID: 0}
   firePoint: {fileID: 0}
-  alertSound: {fileID: 0}
-  investigateSound: {fileID: 0}
-  idleSound: {fileID: 0}
+  alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  idleSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   attackSound: {fileID: 8300000, guid: 6b26a54ef5ced4ed59881c1f23ba19a8, type: 3}
-  hurtSound: {fileID: 0}
-  deathSound: {fileID: 0}
+  attackSoundStartTime: 1
+  hurtSound: {fileID: 8300000, guid: 224b8ba7cfffd410a921f75dc2b533b4, type: 3}
+  deathSound: {fileID: 8300000, guid: 3142c57a5b8fb40d3aac3a26975bc46d, type: 3}
   idleSoundMinDelay: 6
   idleSoundMaxDelay: 14
   soundMaxDistance: 20
@@ -18790,6 +18798,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
+  backSprite: {fileID: 0}
+  sideSprite: {fileID: 0}
+  sideSpriteFacesRight: 0
+  frontAngle: 50
+  backAngle: 50
   height: 2
   heightOffset: 0
   tint: {r: 1, g: 1, b: 1, a: 1}
@@ -20632,12 +20645,13 @@ MonoBehaviour:
   retreatDistance: 4
   projectilePrefab: {fileID: 0}
   firePoint: {fileID: 0}
-  alertSound: {fileID: 0}
-  investigateSound: {fileID: 0}
-  idleSound: {fileID: 0}
+  alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  idleSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   attackSound: {fileID: 8300000, guid: 6b26a54ef5ced4ed59881c1f23ba19a8, type: 3}
-  hurtSound: {fileID: 0}
-  deathSound: {fileID: 0}
+  attackSoundStartTime: 1
+  hurtSound: {fileID: 8300000, guid: 224b8ba7cfffd410a921f75dc2b533b4, type: 3}
+  deathSound: {fileID: 8300000, guid: 3142c57a5b8fb40d3aac3a26975bc46d, type: 3}
   idleSoundMinDelay: 6
   idleSoundMaxDelay: 14
   soundMaxDistance: 20
@@ -20681,6 +20695,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
+  backSprite: {fileID: 0}
+  sideSprite: {fileID: 0}
+  sideSpriteFacesRight: 0
+  frontAngle: 50
+  backAngle: 50
   height: 2
   heightOffset: 0
   tint: {r: 1, g: 1, b: 1, a: 1}
@@ -21767,12 +21786,13 @@ MonoBehaviour:
   retreatDistance: 4
   projectilePrefab: {fileID: 0}
   firePoint: {fileID: 0}
-  alertSound: {fileID: 0}
-  investigateSound: {fileID: 0}
-  idleSound: {fileID: 0}
+  alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  idleSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   attackSound: {fileID: 8300000, guid: 6b26a54ef5ced4ed59881c1f23ba19a8, type: 3}
-  hurtSound: {fileID: 0}
-  deathSound: {fileID: 0}
+  attackSoundStartTime: 1
+  hurtSound: {fileID: 8300000, guid: 224b8ba7cfffd410a921f75dc2b533b4, type: 3}
+  deathSound: {fileID: 8300000, guid: 3142c57a5b8fb40d3aac3a26975bc46d, type: 3}
   idleSoundMinDelay: 6
   idleSoundMaxDelay: 14
   soundMaxDistance: 20
@@ -21818,6 +21838,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
+  backSprite: {fileID: 0}
+  sideSprite: {fileID: 0}
+  sideSpriteFacesRight: 0
+  frontAngle: 50
+  backAngle: 50
   height: 2
   heightOffset: 0
   tint: {r: 1, g: 1, b: 1, a: 1}
@@ -22003,6 +22028,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   doorAnim: {fileID: 4915933904480941832}
+  openSound: {fileID: 0}
+  openVolume: 1
 --- !u!1 &6137109670602356435
 GameObject:
   m_ObjectHideFlags: 0
@@ -22100,7 +22127,7 @@ Transform:
   - {fileID: 7234480854720975610}
   - {fileID: 4786264752844338371}
   - {fileID: 6244944184638395754}
-  - {fileID: 6197501283629100002}
+  - {fileID: 225571637898988115}
   m_Father: {fileID: 5947793070931615334}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1324830299779827044
@@ -22331,12 +22358,13 @@ MonoBehaviour:
   retreatDistance: 4
   projectilePrefab: {fileID: 0}
   firePoint: {fileID: 0}
-  alertSound: {fileID: 0}
-  investigateSound: {fileID: 0}
-  idleSound: {fileID: 0}
+  alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  idleSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   attackSound: {fileID: 8300000, guid: 6b26a54ef5ced4ed59881c1f23ba19a8, type: 3}
-  hurtSound: {fileID: 0}
-  deathSound: {fileID: 0}
+  attackSoundStartTime: 1
+  hurtSound: {fileID: 8300000, guid: 224b8ba7cfffd410a921f75dc2b533b4, type: 3}
+  deathSound: {fileID: 8300000, guid: 3142c57a5b8fb40d3aac3a26975bc46d, type: 3}
   idleSoundMinDelay: 6
   idleSoundMaxDelay: 14
   soundMaxDistance: 20
@@ -22380,6 +22408,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
+  backSprite: {fileID: 0}
+  sideSprite: {fileID: 0}
+  sideSpriteFacesRight: 0
+  frontAngle: 50
+  backAngle: 50
   height: 2
   heightOffset: 0
   tint: {r: 1, g: 1, b: 1, a: 1}
@@ -24072,6 +24105,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   doorAnim: {fileID: 5330981297120092772}
+  openSound: {fileID: 0}
+  openVolume: 1
 --- !u!1 &7583319772270393930
 GameObject:
   m_ObjectHideFlags: 0
@@ -24750,6 +24785,9 @@ MonoBehaviour:
   itemDefinition: {fileID: 11400000, guid: 9ee0df86cede9b44d85a898efe11841c, type: 2}
   unlocksWeapon: 1
   weaponLoadout: {fileID: 0}
+  itemPickupSound: {fileID: 0}
+  weaponPickupSound: {fileID: 0}
+  pickupVolume: 1
 --- !u!1 &7791843693831124810
 GameObject:
   m_ObjectHideFlags: 0
@@ -34594,6 +34632,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   doorAnim: {fileID: 6272958619917904559}
+  openSound: {fileID: 0}
+  openVolume: 1
 --- !u!1 &8961103850806558505
 GameObject:
   m_ObjectHideFlags: 0
@@ -35425,6 +35465,44 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3617791571487294913, guid: e71a579067cfcf243a26a4ec2c7be8a9, type: 3}
   m_PrefabInstance: {fileID: 5741727725447932923}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6197501283629100001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2473856214776543843}
+    m_Modifications:
+    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.14285715
+      objectReference: {fileID: 0}
+    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4.0785713
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+--- !u!4 &225571637898988115 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
+  m_PrefabInstance: {fileID: 6197501283629100001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6878624147384100171
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -35722,42 +35800,4 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4256959611460057009, guid: 151dd19be1878c64e89255b868066b2b, type: 3}
   m_PrefabInstance: {fileID: 8754989262874641266}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &6197501283629100001
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2473856214776543843}
-    m_Modifications:
-    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.04
-      objectReference: {fileID: 0}
-    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -4.0785714
-      objectReference: {fileID: 0}
-    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.14285715
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
---- !u!4 &6197501283629100002 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6134068312019182002, guid: 5aeca53cc3e94dcc9580760f43f423c4, type: 3}
-  m_PrefabInstance: {fileID: 6197501283629100001}
   m_PrefabAsset: {fileID: 0}
