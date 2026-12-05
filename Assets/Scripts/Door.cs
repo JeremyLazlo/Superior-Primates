@@ -5,6 +5,8 @@ public class Door : MonoBehaviour
 {
 
     public Animator doorAnim;
+    public AudioClip openSound;                 // Sound: played when the door starts opening
+    [Range(0f, 1f)] public float openVolume = 1f;
 
     void OnTriggerEnter(Collider other)
     {
@@ -12,6 +14,10 @@ public class Door : MonoBehaviour
         {
             //Open door
             doorAnim.SetTrigger("OpenDoor");
+
+            // Sound: plays at the door so it gets quieter as you walk away
+            if (openSound != null)
+                AudioSource.PlayClipAtPoint(openSound, transform.position, openVolume);
         }
     }
 }

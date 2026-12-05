@@ -3877,4 +3877,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LockedDoor
   doorAnim: {fileID: 4046914313126252000}
+  unlockSound: {fileID: 8300000, guid: 35c8c4a8d872d4ad5b04284ff84c0e4c, type: 3}
+  openSound: {fileID: 8300000, guid: 14546c7bdaeac496d84685c4633d5890, type: 3}
+  openSoundDelay: 0.25
+  openVolume: 1
   inventoryController: {fileID: 0}

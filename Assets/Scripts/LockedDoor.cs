@@ -1,8 +1,13 @@
+using System.Collections;
 using UnityEngine;
 
 public class LockedDoor : MonoBehaviour
 {
     public Animator doorAnim;
+    public AudioClip unlockSound;               // sound: the click, plays the moment the key works
+    public AudioClip openSound;                 // sound: the door sliding open, plays right after the click
+    public float openSoundDelay = 0.25f;        // sound: seconds between the click and the open sound
+    [Range(0f, 1f)] public float openVolume = 1f;
     [SerializeField] private InventoryController inventoryController;
     private bool isUnlocked;
 
@@ -39,5 +44,37 @@ public class LockedDoor : MonoBehaviour
         isUnlocked = true;
         inventoryController.UseKey(key);
         doorAnim.SetTrigger("OpenDoor");
+
+        // sound: click first, then the door sliding open
+        StartCoroutine(PlayDoorSounds());
+    }
+
+    // sound: the upgrade popup freezes time and pauses audio, so these sounds ignore both
+    private IEnumerator PlayDoorSounds()
+    {
+        if (unlockSound != null)
+        {
+            PlaySoundIgnoringPause(unlockSound);
+            yield return new WaitForSecondsRealtime(openSoundDelay);
+        }
+
+        if (openSound != null)
+            PlaySoundIgnoringPause(openSound);
+    }
+
+    // sound: plays a clip at the door even while the game is paused, then cleans itself up
+    private void PlaySoundIgnoringPause(AudioClip clip)
+    {
+        GameObject soundObject = new GameObject("DoorSound");
+        soundObject.transform.position = transform.position;
+
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        source.clip = clip;
+        source.volume = openVolume;
+        source.spatialBlend = 1f;
+        source.ignoreListenerPause = true;
+        source.Play();
+
+        Destroy(soundObject, clip.length + 0.5f);
     }
 }

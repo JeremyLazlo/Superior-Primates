@@ -50,12 +50,14 @@ public class Enemy : MonoBehaviour
     public AudioClip investigateSound;   // plays when the enemy loses the player and goes to check the last spot
     public AudioClip idleSound;          // groans every so often while the enemy hasn't noticed the player
     public AudioClip attackSound;        // plays on every swing, or every shot for ranged enemies
+    public float attackSoundStartTime = 1f; // how many seconds to skip at the start of the attack sound, for clips that begin with silence
     public AudioClip hurtSound;          // plays when the enemy gets shot
     public AudioClip deathSound;         // plays when the enemy dies
     public float idleSoundMinDelay = 6f;   // shortest wait between idle sounds
     public float idleSoundMaxDelay = 14f;  // longest wait between idle sounds
     public float soundMaxDistance = 20f;   // how far away the player can still hear this enemy
     private AudioSource audioSource;
+    private AudioSource attackAudioSource; // separate source for the attack sound so it can start partway into the clip
     private float nextIdleSoundTime;
 
     // FOOTSTEPS
@@ -97,6 +99,13 @@ public class Enemy : MonoBehaviour
         audioSource.spatialBlend = 1f; // fully 3D so you can tell where the enemy is from the sound
         audioSource.rolloffMode = AudioRolloffMode.Linear;
         audioSource.maxDistance = soundMaxDistance;
+
+        // second source only for the attack sound
+        attackAudioSource = gameObject.AddComponent<AudioSource>();
+        attackAudioSource.playOnAwake = false;
+        attackAudioSource.spatialBlend = 1f;
+        attackAudioSource.rolloffMode = AudioRolloffMode.Linear;
+        attackAudioSource.maxDistance = soundMaxDistance;
         nextIdleSoundTime = Time.time + Random.Range(idleSoundMinDelay, idleSoundMaxDelay);
 
         // enemies spawned from a prefab can't have this assigned in the Inspector, so find it ourselves
@@ -317,6 +326,17 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    // plays the attack sound, skipping the quiet start so it lines up with the hit
+    void PlayAttackSound()
+    {
+        if (attackSound == null || attackAudioSource == null) return;
+
+        attackAudioSource.clip = attackSound;
+        attackAudioSource.pitch = 1f;
+        attackAudioSource.time = Mathf.Clamp(attackSoundStartTime, 0f, attackSound.length - 0.01f);
+        attackAudioSource.Play();
+    }
+
     // FOOTSTEPS
     // plays one step sound each time the enemy has walked stepDistance, it uses the agent's real speed so it goes quiet when the enemy stops
     void PlayFootsteps()
@@ -433,7 +453,7 @@ public class Enemy : MonoBehaviour
 
     void AttackPlayer()
     {
-        PlaySound(attackSound); // swing or shot sound, the same for melee and ranged
+        PlayAttackSound(); // swing or shot sound, the same for melee and ranged
 
         if (isRanged)
         {

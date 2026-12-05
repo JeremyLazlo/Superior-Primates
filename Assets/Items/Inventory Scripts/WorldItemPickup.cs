@@ -11,6 +11,11 @@ public class WorldItemPickup : MonoBehaviour
     [FormerlySerializedAs("shotgunUnlockController")]
     [SerializeField] private WeaponLoadout weaponLoadout;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioClip itemPickupSound;    // sound: ammo, health, shields, keys, anything that is not a gun
+    [SerializeField] private AudioClip weaponPickupSound;  // sound: used instead when this pickup unlocks a weapon
+    [SerializeField, Range(0f, 1f)] private float pickupVolume = 1f;
+
     private ItemInstance contents;
 
     public ItemDefinition ItemDefinition => itemDefinition;
@@ -19,6 +24,18 @@ public class WorldItemPickup : MonoBehaviour
     protected virtual ItemInstance CreateContents()
     {
         return new ItemInstance { def = itemDefinition, unlocksWeapon = unlocksWeapon };
+    }
+
+    // sound: picks the gun sound or the item sound, then plays it where the pickup is
+    // PlayClipAtPoint is used because the pickup object gets destroyed right after
+    protected void PlayPickupSound()
+    {
+        AudioClip clip = unlocksWeapon ? weaponPickupSound : itemPickupSound;
+        if (clip == null)
+            clip = itemPickupSound; // no gun sound set, fall back to the item sound
+
+        if (clip != null)
+            AudioSource.PlayClipAtPoint(clip, transform.position, pickupVolume);
     }
 
     public virtual bool TryPickup(InventoryController inventoryController)
@@ -30,6 +47,8 @@ public class WorldItemPickup : MonoBehaviour
         int collected = inventoryController.Collect(contents);
         if (collected == 0)
             return false;
+
+        PlayPickupSound(); // sound: only plays when something was actually picked up
 
         contents.stackQuantity -= collected;
         if (contents.unlocksWeapon)
