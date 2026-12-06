@@ -14,13 +14,11 @@ public class ChangeDoorMat : MonoBehaviour
     {
         if(!doorRenderer)
         {
-            Debug.Log("No renderer");
             doorRenderer = GetComponent<MeshRenderer>();
         }
             
         if(unlockMat && doorRenderer)
         {
-            Debug.Log("Changing");
             doorRenderer.material = unlockMat;
         }
     }

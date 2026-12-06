@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 
 public class LockedDoor : MonoBehaviour
@@ -10,16 +11,14 @@ public class LockedDoor : MonoBehaviour
     [Range(0f, 1f)] public float openVolume = 1f;
     [SerializeField] private InventoryController inventoryController;
     private bool isUnlocked;
-    public Transform doorObj;
     private ChangeDoorMat doorMatChanger;
+    private KeyNumDisplay keyNumDisplay;
+    public int numKeys = 1;     //keys needed to open; default 1
 
     public void Start()
     {
-        if(!doorObj)
-        {
-            doorObj = transform.GetChild(1);
-        }
         doorMatChanger = GetComponentInChildren<ChangeDoorMat>();
+        keyNumDisplay = GetComponentInChildren<KeyNumDisplay>();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -40,6 +39,28 @@ public class LockedDoor : MonoBehaviour
         if (key == null)
             return;
 
+        //Use keys in inventory
+        while(numKeys > 0 && key != null)
+        {
+            inventoryController.UseKey(key);
+            numKeys--;
+            key = inventoryController.FindItem("Key");
+        }
+        //Update display
+        if(!keyNumDisplay)
+            keyNumDisplay = GetComponentInChildren<KeyNumDisplay>();
+        if(keyNumDisplay)
+        {
+            keyNumDisplay.updateNumDisplay();
+        }
+
+        //Return if keys are still needed
+        if(numKeys > 0)
+        {
+            Debug.Log(numKeys + " keys left");
+            return;
+        }
+
         PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
         WeaponLoadout weapons = FindAnyObjectByType<WeaponLoadout>();
         if (health == null || weapons == null)
@@ -53,7 +74,8 @@ public class LockedDoor : MonoBehaviour
             return;
 
         isUnlocked = true;
-        inventoryController.UseKey(key);
+        //inventoryController.UseKey(key);
+        //Change door material to unlocked
         if(!doorMatChanger)
             doorMatChanger = GetComponentInChildren<ChangeDoorMat>();
         if(doorMatChanger)

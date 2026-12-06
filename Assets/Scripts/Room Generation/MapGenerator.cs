@@ -27,19 +27,13 @@ public class MapGenerator : MonoBehaviour
             Debug.LogWarning("Invalid number of levels to be generated, using 4");
             numberOfLevelsGenerated = 4;
         }
-        if(levelsPreloaded < 4)
+        if(levelsPreloaded < 1)
         {
-            //Invalid input for levelsPreloaded; use default value
-            levelsPreloaded = 4;
+            //Invalid input for levelsPreloaded; match numberOfLevelsGenerated
+            levelsPreloaded = numberOfLevelsGenerated;
         }
         GenerateLevels(levelsPreloaded);
         spawnAtStart(); //teleport player to start
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     // Create queue of level indexes to generate
@@ -76,6 +70,7 @@ public class MapGenerator : MonoBehaviour
             GameObject levelGenerated = levelGen.spawnLevel(levelIndex);
         }
         Debug.Log(endPos);
+        levelGen.spawnLevelBeforeEnd();
         levelGen.spawnEnd();
     }
 

@@ -12,10 +12,4 @@ public class UpdateRoomNumber : MonoBehaviour
         textMesh.text = RoomNumbers.getRoomNumber().ToString();
         RoomNumbers.numberUp();
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }
