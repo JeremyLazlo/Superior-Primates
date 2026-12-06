@@ -109,7 +109,7 @@ public static class InventoryCheckTemp {
   var inv=ctl.Inventory;
   var pistol=Def("Guns/Pistol");var shotgun=Def("Guns/Shotgun");var key=Def("KeyItems/Key");var ammo=Def("Ammo/AmmoShotgun");
   var controls=AssetDatabase.LoadAssetAtPath<ControlsData>("Assets/Menus/Controls.asset").sections.Single(s=>s.heading=="Inventory").rows;
-  Check(controls.Any(r=>r.action=="Drop item" && r.keys.Contains(Key.D))&&controls.Any(r=>r.action=="Rotate item"&&r.keys.Contains(Key.R))&&controls.Any(r=>r.action=="Use health item"&&r.mouse==ControlsData.MouseInput.RightButton),"Controls menu bindings");
+  Check(controls.Any(r=>r.action=="Drop item" && r.keys.Contains(Key.D))&&controls.Any(r=>r.action=="Rotate item"&&r.keys.Contains(Key.R))&&controls.Any(r=>r.action=="Use health item"&&r.keys.Contains(Key.E)&&r.mouse==ControlsData.MouseInput.RightButton),"Controls menu bindings");
   var tight=new Inventory(4,3);
   var longItem=new ItemInstance{def=shotgun,inventoryRotation=Rotation.Rotation90};
   Check(tight.AddItem(longItem)&&longItem.GetRotatedSize()==new Vector2Int(4,2),"alternate orientation fits when collecting");
@@ -143,6 +143,8 @@ public static class InventoryCheckTemp {
   yield return Right(pack);
   Check(ctl.FindItem("Health Pack")==pack,"right click at full health keeps pack");
   yield return Point(Center(pack));
+  yield return KeyTap(Key.E);
+  Check(ctl.FindItem("Health Pack")==pack,"E at full health keeps pack");
   Physics.SyncTransforms();
   Log("Player "+player.transform.position+" forward "+player.transform.forward+" drop available "+player.TryGetDropPosition(out Vector3 pt)+" "+pt);
   yield return KeyTap(Key.D);
@@ -152,9 +154,17 @@ public static class InventoryCheckTemp {
   Check(ground.TryPickup(ctl),"full health can pick dropped pack back up");
   pack=ctl.FindItem("Health Pack");
   hp.DamagePlayer(30);
-  yield return Right(pack);
-  Check(Get<int>(hp,"health")==hp.maxHealth-5&&ctl.FindItem("Health Pack")==null,"right click restores original 25 HP and consumes one pack");
+  yield return Point(Center(ctl.FindItem("Key")));
+  yield return KeyTap(Key.E);
+  Check(Get<int>(hp,"health")==hp.maxHealth-30&&ctl.FindItem("Health Pack")==pack,"E over a key leaves the pack alone");
+  yield return Point(Center(pack));
+  yield return KeyTap(Key.E);
+  Check(Get<int>(hp,"health")==hp.maxHealth-5&&ctl.FindItem("Health Pack")==null,"E restores original 25 HP and consumes one hovered pack");
   var fromWorld=Prefab("Health");Check(fromWorld.TryPickup(ctl)&&Get<int>(hp,"health")==hp.maxHealth,"healing clamps to max");
+  Check(Prefab("Health").TryPickup(ctl),"store another pack for right click");
+  hp.DamagePlayer(5);
+  yield return Right(ctl.FindItem("Health Pack"));
+  Check(Get<int>(hp,"health")==hp.maxHealth&&ctl.FindItem("Health Pack")==null,"right click still heals and consumes one pack");
   yield return Point(Center(ctl.FindItem("Key")));
   yield return KeyTap(Key.D);
   Check(ctl.FindItem("Key")==null,"drop key");

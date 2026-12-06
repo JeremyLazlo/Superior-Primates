@@ -82,9 +82,10 @@ MonoBehaviour:
       mouse: 0
       note: hover or drag
     - action: Use health item
-      keys: []
+      keys:
+      - 19
       mouse: 3
-      note:
+      note: hover
   - heading: Menus
     rows:
     - action: Back

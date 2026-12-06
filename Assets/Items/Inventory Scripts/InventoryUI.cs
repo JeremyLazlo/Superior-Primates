@@ -48,6 +48,8 @@ public class InventoryUI : MonoBehaviour
 
         if (keyboard.dKey.wasPressedThisFrame)
             inventoryController.TryDropItem(target.Item);
+        else if (keyboard.eKey.wasPressedThisFrame)
+            TryUseHealth(target.Item);
         else if (keyboard.rKey.wasPressedThisFrame)
         {
             if (dragged != null)

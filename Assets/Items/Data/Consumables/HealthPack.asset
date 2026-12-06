@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   itemID: consumableHealthPack
   itemName: Health Pack
-  itemDescription: Heals you as soon as you pick it up. Never goes into the inventory.
+  itemDescription: Heals you on pickup. At full health, you can store it for later. Hover over it in your inventory and press E or right-click to heal.
   itemIcon: {fileID: 21300000, guid: 50206bd788f89034498b025f8ee6e574, type: 3}
   itemSize: {x: 1, y: 1}
   itemStack: 1
