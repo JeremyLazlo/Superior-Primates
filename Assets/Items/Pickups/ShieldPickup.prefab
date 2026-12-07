@@ -65,11 +65,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 898ad4077ca9439582596aa8d30b9685, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShieldPickup
   itemDefinition: {fileID: 11400000, guid: a6ac003f7f2a443c94473049c12103aa, type: 2}
   unlocksWeapon: 0
   weaponLoadout: {fileID: 0}
+  itemPickupSound: {fileID: 8300000, guid: 8cf64977f7862417ebd48c6ae4d1ecdd, type: 3}
+  weaponPickupSound: {fileID: 0}
+  pickupVolume: 1
   slotsRestored: 1
 --- !u!1 &6134068312019182005
 GameObject:
@@ -174,7 +177,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cbe350f999937da4ca61cdedf4c8a0bb, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldItemBillboard
   targetCamera: {fileID: 0}
   rotationSpeed: 100
