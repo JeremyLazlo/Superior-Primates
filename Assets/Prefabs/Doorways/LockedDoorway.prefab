@@ -4113,9 +4113,8 @@ MonoBehaviour:
   unlockSound: {fileID: 8300000, guid: 35c8c4a8d872d4ad5b04284ff84c0e4c, type: 3}
   openSound: {fileID: 8300000, guid: 14546c7bdaeac496d84685c4633d5890, type: 3}
   openSoundDelay: 0.25
-  openVolume: 1
+  openVolume: 0.505
   inventoryController: {fileID: 0}
-  doorObj: {fileID: 2614593744138899167}
   numKeys: 1
 --- !u!1 &8306145620753036818
 GameObject:

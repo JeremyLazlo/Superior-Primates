@@ -70,8 +70,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   doorAnim: {fileID: 2408102186385095792}
   openSound: {fileID: 8300000, guid: 14546c7bdaeac496d84685c4633d5890, type: 3}
-  doorObj: {fileID: 6844834490894034673}
-  openVolume: 1
+  openVolume: 0.25
 --- !u!1 &2680351534547061218
 GameObject:
   m_ObjectHideFlags: 0
