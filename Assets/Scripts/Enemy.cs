@@ -3,6 +3,8 @@ using UnityEngine.AI;
 
 public class Enemy : MonoBehaviour
 {
+    public event System.Action Died;
+
     public EnemyManager enemyManager; // Reference to the EnemyManager script
     private float enemyHealth = 4f; // Enemy's health, the shotgun does 2 per blast so this takes 2 blasts to kill
     private int lastDamageFrame = -1; // frame we last took damage, the shotgun fires 6 pellets in one frame and that should only count as one hit
@@ -133,6 +135,7 @@ public class Enemy : MonoBehaviour
             if (enemyManager != null) enemyManager.RemoveEnemy(this); // Remove the enemy from the list in EnemyManager
             DifficultyManager.ReportKill(); // DIFFICULTY: the player killed one, the difficulty system keeps score
             if (deathSound != null) AudioSource.PlayClipAtPoint(deathSound, transform.position); // plays at the spot, the enemy's own AudioSource is about to be destroyed
+            Died?.Invoke();
             Destroy(gameObject);
             return;
         }

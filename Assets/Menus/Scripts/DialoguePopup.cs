@@ -65,6 +65,7 @@ public class DialoguePopup : MonoBehaviour
     {
         public string text;
         public string title;
+        public bool isVictory;
         public Action onClosed;
         public Action[] upgrades;
     }
@@ -76,6 +77,8 @@ public class DialoguePopup : MonoBehaviour
     private CanvasGroup panelGroup;
     private CanvasGroup activeControls;
     private Button defaultButton;
+    private TMP_Text continueLabel;
+    private string originalButtonText;
     private bool isSetUp;
     private int continuedOnFrame = -1;
 
@@ -105,6 +108,11 @@ public class DialoguePopup : MonoBehaviour
     public static void ForgetShownPopups()
     {
         shownIds.Clear();
+    }
+
+    public static void ShowVictory(string message, string title, Action playAgain)
+    {
+        TryShow(new Message { text = message, title = title, isVictory = true, onClosed = playAgain });
     }
 
     public static bool TryShowDoorUpgrade(Action increaseDamage, Action increaseHealth, Action expandInventory)
@@ -227,6 +235,12 @@ public class DialoguePopup : MonoBehaviour
         {
             messageFontSize = messageText.fontSize;
         }
+        if (continueButton != null)
+        {
+            continueLabel = continueButton.GetComponentInChildren<TMP_Text>(true);
+            if (continueLabel != null)
+                originalButtonText = continueLabel.text;
+        }
     }
 
     private void Add(Message message)
@@ -256,6 +270,8 @@ public class DialoguePopup : MonoBehaviour
 
         popupPanel.SetActive(true);
         bool choosingUpgrade = message.upgrades != null;
+        if (continueLabel != null)
+            continueLabel.text = message.isVictory ? "Play Again" : originalButtonText;
         continueButton.gameObject.SetActive(!choosingUpgrade);
         if (upgradeChoices != null)
             upgradeChoices.SetActive(choosingUpgrade);
@@ -366,19 +382,19 @@ public class DialoguePopup : MonoBehaviour
             }
         }
 
-        // Space, Enter and Escape press Continue too, even if a mouse click took the selection off the button
-        if (current.upgrades == null && ContinueKeyPressed())
+        // Escape can dismiss a story, but should never restart the game.
+        if (current.upgrades == null && ContinueKeyPressed(!current.isVictory))
         {
             Continue();
         }
     }
 
-    private static bool ContinueKeyPressed()
+    private static bool ContinueKeyPressed(bool allowEscape)
     {
         Keyboard keyboard = Keyboard.current;
         return keyboard != null &&
                (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame ||
-                keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame);
+                keyboard.numpadEnterKey.wasPressedThisFrame || (allowEscape && keyboard.escapeKey.wasPressedThisFrame));
     }
 
     private void OnEnable()

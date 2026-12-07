@@ -50,6 +50,14 @@ public class DifficultyManager : MonoBehaviour
         if (Instance != null) Instance.recentKills += 1f;
     }
 
+    public void ResetForNewRun()
+    {
+        recentDamage = recentKills = 0f;
+        struggle = dominance = 0f;
+        difficulty = baseDifficulty;
+        lastTier = CurrentTier();
+    }
+
     // makes the manager once when the game starts, so it doesn't need to be put in SPScene
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoCreate()
