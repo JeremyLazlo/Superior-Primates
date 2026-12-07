@@ -236,6 +236,6 @@ MonoBehaviour:
   itemDefinition: {fileID: 11400000, guid: ce4c77371f5400d439834a9cfe2b881a, type: 2}
   unlocksWeapon: 0
   weaponLoadout: {fileID: 0}
-  itemPickupSound: {fileID: 0}
+  itemPickupSound: {fileID: 8300000, guid: 35c8c4a8d872d4ad5b04284ff84c0e4c, type: 3}
   weaponPickupSound: {fileID: 0}
   pickupVolume: 1

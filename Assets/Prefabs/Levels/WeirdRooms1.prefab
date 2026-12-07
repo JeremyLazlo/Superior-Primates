@@ -3887,15 +3887,15 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
-  alertSound: {fileID: 0}
-  investigateSound: {fileID: 0}
-  idleSound: {fileID: 0}
+  alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  idleSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   attackSound: {fileID: 8300000, guid: 6b26a54ef5ced4ed59881c1f23ba19a8, type: 3}
   attackSoundStartTime: 1
-  hurtSound: {fileID: 0}
-  deathSound: {fileID: 0}
+  hurtSound: {fileID: 8300000, guid: 224b8ba7cfffd410a921f75dc2b533b4, type: 3}
+  deathSound: {fileID: 8300000, guid: 3142c57a5b8fb40d3aac3a26975bc46d, type: 3}
   idleSoundMinDelay: 6
   idleSoundMaxDelay: 14
   soundMaxDistance: 20
@@ -8920,7 +8920,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
@@ -9387,15 +9387,15 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
-  alertSound: {fileID: 0}
-  investigateSound: {fileID: 0}
-  idleSound: {fileID: 0}
+  alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
+  idleSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   attackSound: {fileID: 8300000, guid: 6b26a54ef5ced4ed59881c1f23ba19a8, type: 3}
   attackSoundStartTime: 1
-  hurtSound: {fileID: 0}
-  deathSound: {fileID: 0}
+  hurtSound: {fileID: 8300000, guid: 224b8ba7cfffd410a921f75dc2b533b4, type: 3}
+  deathSound: {fileID: 8300000, guid: 3142c57a5b8fb40d3aac3a26975bc46d, type: 3}
   idleSoundMinDelay: 6
   idleSoundMaxDelay: 14
   soundMaxDistance: 20

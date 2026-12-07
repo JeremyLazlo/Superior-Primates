@@ -789,7 +789,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
@@ -3203,10 +3203,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6cd5d1d9280042da8839812afef7666c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinalRoomVictory
   title: Freedom
-  message: At last, I am free from this endless nightmare! One day, humanity shall rise against the tyranny of the primates and claim its place as the superior species of this world!
+  message: At last, I am free from this endless nightmare! One day, humanity shall
+    rise against the tyranny of the primates and claim its place as the superior
+    species of this world!
 --- !u!1 &4167641158386068065
 GameObject:
   m_ObjectHideFlags: 0
@@ -4217,7 +4219,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
@@ -5385,7 +5387,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
@@ -6180,7 +6182,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
@@ -6533,7 +6535,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}

@@ -3696,7 +3696,7 @@ MonoBehaviour:
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 8176219757655796177, guid: 68052ec3adfa8431b9e248ece9025c45, type: 3}
   firePoint: {fileID: 0}
   alertSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
   investigateSound: {fileID: 8300000, guid: f4c3acb6fc2e248a6a17afab1d09e3b3, type: 3}
