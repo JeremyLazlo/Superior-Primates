@@ -26112,7 +26112,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'TAB - Close Inventory | R - Rotate Item | D - Drop Item '
+  m_text: 'TAB - Close Inventory | R - Rotate Item | D - Drop Item
+
+    LEFT CLICK
+    - Drag Item | RIGHT CLICK - Use Item '
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 700f5eb078e24836a5d26d6158c26e4d, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
