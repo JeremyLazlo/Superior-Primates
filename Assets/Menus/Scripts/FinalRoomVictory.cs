@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class FinalRoomVictory : MonoBehaviour
 {
@@ -38,10 +37,9 @@ public class FinalRoomVictory : MonoBehaviour
     private void PlayAgain()
     {
         DialoguePopup.ForgetShownPopups();
-        RoomNumbers.Reset();
         if (DifficultyManager.Instance != null)
             DifficultyManager.Instance.ResetForNewRun();
 
-        SceneManager.LoadScene(gameObject.scene.buildIndex);
+        PauseMenu.ReloadLevel(gameObject.scene.buildIndex);
     }
 }

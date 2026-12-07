@@ -14,7 +14,7 @@ public partial class PlayerHealth
     // Adds health, never above maxHealth. Returns false if health was already full.
     public bool Heal(int amount)
     {
-        if (health >= maxHealth)
+        if (health <= 0 || health >= maxHealth)
             return false;
 
         health = Mathf.Min(health + amount, maxHealth);

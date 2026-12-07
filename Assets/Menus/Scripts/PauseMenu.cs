@@ -183,8 +183,14 @@ public class PauseMenu : MonoBehaviour
 
     public void RestartLevel()
     {
+        ReloadLevel(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public static void ReloadLevel(int buildIndex)
+    {
         ClearPauseState();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        RoomNumbers.Reset();
+        SceneManager.LoadScene(buildIndex);
     }
 
     public void QuitGame()
@@ -299,12 +305,15 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    private void ClearPauseState()
+    private static void ClearPauseState()
     {
         IsPaused = false;
         freezeHolders.Clear(); // leaving the level, so nothing should keep holding the game
-        frozen = false;
-        stoppedBeforeFreeze = false;
+        if (inCharge != null)
+        {
+            inCharge.frozen = false;
+            inCharge.stoppedBeforeFreeze = false;
+        }
         Time.timeScale = 1f;
         AudioListener.pause = false;
         Cursor.lockState = CursorLockMode.None;

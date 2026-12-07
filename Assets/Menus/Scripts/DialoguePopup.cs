@@ -16,7 +16,7 @@ using UnityEngine.UI;
 //
 // Freezing goes through PauseMenu.FreezeGameplay, so a popup stops exactly what Escape stops, and closing it
 // never starts the game again while the pause menu or another popup still has it frozen.
-// Popups asked for while one is already open wait their turn and show one after another.
+// Popups wait their turn, except death, which replaces any pending choices.
 // Runs after PauseMenu, so the Escape that closes a popup has already been ignored by PauseMenu (the game is still
 // frozen when it checks) instead of opening the pause menu the moment the popup closes.
 [DefaultExecutionOrder(100)]
@@ -61,11 +61,13 @@ public class DialoguePopup : MonoBehaviour
     // IDs given to ShowOnce this play session. Kept when a level reloads, cleared when the game starts again.
     private static readonly HashSet<string> shownIds = new HashSet<string>();
 
+    private enum Ending { None, Victory, Death }
+
     private class Message
     {
         public string text;
         public string title;
-        public bool isVictory;
+        public Ending ending;
         public Action onClosed;
         public Action[] upgrades;
     }
@@ -112,7 +114,12 @@ public class DialoguePopup : MonoBehaviour
 
     public static void ShowVictory(string message, string title, Action playAgain)
     {
-        TryShow(new Message { text = message, title = title, isVictory = true, onClosed = playAgain });
+        TryShow(new Message { text = message, title = title, ending = Ending.Victory, onClosed = playAgain });
+    }
+
+    public static bool TryShowDeath(Action playAgain)
+    {
+        return TryShow(new Message { title = "You Died", ending = Ending.Death, onClosed = playAgain });
     }
 
     public static bool TryShowDoorUpgrade(Action increaseDamage, Action increaseHealth, Action expandInventory)
@@ -127,7 +134,7 @@ public class DialoguePopup : MonoBehaviour
 
     public void Continue()
     {
-        if (current != null && current.upgrades == null)
+        if (current != null && current.upgrades == null && activeControls.interactable)
             Finish(current.onClosed);
     }
 
@@ -188,7 +195,19 @@ public class DialoguePopup : MonoBehaviour
             return false;
         }
 
-        instance.Add(message);
+        // A lethal hit can arrive in the same frame as another popup.
+        if (instance.current?.ending == Ending.Death)
+            return message.ending == Ending.Death;
+
+        if (message.ending == Ending.Death)
+            instance.waiting.Clear();
+        else if (instance.current != null)
+        {
+            instance.waiting.Enqueue(message);
+            return true;
+        }
+
+        instance.Open(message);
         return true;
     }
 
@@ -243,17 +262,6 @@ public class DialoguePopup : MonoBehaviour
         }
     }
 
-    private void Add(Message message)
-    {
-        if (current != null)
-        {
-            waiting.Enqueue(message); // shown after the ones before it
-            return;
-        }
-
-        Open(message);
-    }
-
     private void Open(Message message)
     {
         SetUp();
@@ -271,7 +279,15 @@ public class DialoguePopup : MonoBehaviour
         popupPanel.SetActive(true);
         bool choosingUpgrade = message.upgrades != null;
         if (continueLabel != null)
-            continueLabel.text = message.isVictory ? "Play Again" : originalButtonText;
+            continueLabel.text = message.ending != Ending.None ? "Play Again" : originalButtonText;
+        if (message.ending == Ending.Death)
+        {
+            // The prefab normally forces capitals. Keep the requested casing until the scene reloads.
+            if (titleText != null)
+                titleText.fontStyle &= ~FontStyles.UpperCase;
+            if (continueLabel != null)
+                continueLabel.fontStyle &= ~FontStyles.UpperCase;
+        }
         continueButton.gameObject.SetActive(!choosingUpgrade);
         if (upgradeChoices != null)
             upgradeChoices.SetActive(choosingUpgrade);
@@ -328,6 +344,7 @@ public class DialoguePopup : MonoBehaviour
         }
         text = text ?? string.Empty;
 
+        messageText.gameObject.SetActive(text.Length > 0);
         messageText.enableAutoSizing = false;
         messageText.fontSize = messageFontSize;
         messageText.text = text;
@@ -383,7 +400,7 @@ public class DialoguePopup : MonoBehaviour
         }
 
         // Escape can dismiss a story, but should never restart the game.
-        if (current.upgrades == null && ContinueKeyPressed(!current.isVictory))
+        if (current.upgrades == null && ContinueKeyPressed(current.ending == Ending.None))
         {
             Continue();
         }

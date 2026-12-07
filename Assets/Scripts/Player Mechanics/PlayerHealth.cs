@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
 public partial class PlayerHealth : MonoBehaviour
@@ -57,7 +56,7 @@ public partial class PlayerHealth : MonoBehaviour
 
     public void DamagePlayer(int damage)
     {
-        if (damage <= 0)
+        if (damage <= 0 || health <= 0)
             return;
 
         // One slot absorbs the entire hit, regardless of its damage.
@@ -72,12 +71,13 @@ public partial class PlayerHealth : MonoBehaviour
 
         DifficultyManager.ReportPlayerDamaged(Mathf.Min(health, damage));
         PlayHitSound(hurtSound); // sound: player lost health
-        health -= damage;
-        if (health <= 0)
-        {
-            Debug.Log("Player is dead!");
-            Scene currentScene = SceneManager.GetActiveScene();
-            SceneManager.LoadScene(currentScene.buildIndex);
-        }
+        health = Mathf.Max(0, health - damage);
+        if (health == 0 && !DialoguePopup.TryShowDeath(PlayAgain))
+            PlayAgain(); // A level without the popup can still be retried.
+    }
+
+    private void PlayAgain()
+    {
+        PauseMenu.ReloadLevel(gameObject.scene.buildIndex);
     }
 }
