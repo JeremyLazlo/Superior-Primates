@@ -39,6 +39,7 @@ public class ItemRandomizer : MonoBehaviour
     //Returns the number of pickups to remove
     private int Scarcity(int numItems)
     {
-        return Random.Range(numItems/2, numItems);
+        //return Random.Range(numItems/2, numItems);
+        return Random.Range(numItems/4, numItems-1);
     }
 }
