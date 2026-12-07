@@ -6,7 +6,7 @@ public class Door : MonoBehaviour
 
     public Animator doorAnim;
     public AudioClip openSound;                 // Sound: played when the door starts opening
-    [Range(0f, 1f)] public float openVolume = 0.5f;
+    [Range(0f, .5f)] public float openVolume = .5f;
 
     void OnTriggerEnter(Collider other)
     {
