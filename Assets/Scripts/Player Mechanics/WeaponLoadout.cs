@@ -110,7 +110,7 @@ public class WeaponLoadout : MonoBehaviour
         if (equipped == null)
             return;
 
-        IsAiming = mouse != null && mouse.rightButton.isPressed;
+        IsAiming = mouse != null && mouse.rightButton.isPressed && !equipped.Ammo.BlocksAim;
         if (equipped.weaponAnimator != null)
             equipped.weaponAnimator.SetBool("Aim", IsAiming);
 

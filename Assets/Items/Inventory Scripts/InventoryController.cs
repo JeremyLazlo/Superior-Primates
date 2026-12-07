@@ -59,6 +59,30 @@ public class InventoryController : MonoBehaviour
         return true;
     }
 
+    public int TakeAmmo(ItemDefinition ammo, int amount)
+    {
+        if (ammo == null || amount <= 0)
+            return 0;
+
+        int taken = 0;
+        for (int i = Inventory.Items.Count - 1; i >= 0 && taken < amount; i--)
+        {
+            ItemInstance stack = Inventory.Items[i];
+            if (stack.def != ammo || stack.stackQuantity <= 0)
+                continue;
+
+            int used = Mathf.Min(amount - taken, stack.stackQuantity);
+            stack.stackQuantity -= used;
+            taken += used;
+            if (stack.stackQuantity == 0)
+                Inventory.RemoveItem(stack);
+        }
+
+        if (taken > 0 && inventoryUI != null)
+            inventoryUI.RefreshItems();
+        return taken;
+    }
+
     public bool TryDropItem(ItemInstance item)
     {
         if (item?.def == null || !Inventory.Items.Contains(item))

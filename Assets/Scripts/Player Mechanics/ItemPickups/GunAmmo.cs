@@ -9,14 +9,23 @@ public class GunAmmo : MonoBehaviour
     [Min(0)] public int currentAmmo = 6;
     public ItemDefinition ammoItem;
     public InventoryController inventoryController;
+    [Tooltip("Seconds for a full reload. Individual shells use the animation timing instead.")]
     [Min(0.01f)] public float reloadTime = 2f;
-    [Tooltip("Optional weapon animator with a Reloading bool.")]
+    [Tooltip("Use the PlayShellLoadSound and LoadShell animation events for each shell.")]
+    [SerializeField] private bool reloadOneAtATime;
     [SerializeField] private Animator reloadAnimator;
+    [SerializeField] private AudioSource reloadAudio;
 
-    public bool IsReloading { get; private set; }
+    // Keep input locked while the last shell animation returns to idle.
+    public bool IsReloading => reloadRequested ||
+        (reloadOneAtATime && reloadAnimator != null && reloadAnimator.isActiveAndEnabled &&
+         reloadAnimator.GetCurrentAnimatorStateInfo(0).IsTag("Reload"));
+    public bool BlocksAim => reloadOneAtATime && IsReloading;
     public event Action AmmoChanged;
 
     private Coroutine reloadRoutine;
+    private bool reloadRequested;
+    private bool audioPaused;
     private bool shootingEnabled = true;
 
     void Awake()
@@ -36,6 +45,21 @@ public class GunAmmo : MonoBehaviour
 
     void Update()
     {
+        // Opening the inventory stops animation time without pausing the AudioListener.
+        if (reloadAudio != null)
+        {
+            if (Time.timeScale == 0f && !audioPaused && reloadAudio.isPlaying)
+            {
+                reloadAudio.Pause();
+                audioPaused = true;
+            }
+            else if (Time.timeScale > 0f && audioPaused)
+            {
+                reloadAudio.UnPause();
+                audioPaused = false;
+            }
+        }
+
         // Also retries if spare ammo is picked up after the gun becomes empty.
         if (shootingEnabled && Time.timeScale > 0f && currentAmmo == 0 && !IsReloading)
             TryStartReload();
@@ -63,8 +87,7 @@ public class GunAmmo : MonoBehaviour
         return ammoItem == null || ammoItem == item;
     }
 
-    // Kept for compatibility with other scripts that explicitly load this gun.
-    // AmmoPickup now stores spare ammo in the inventory instead.
+    // Updates the HUD and returns any amount that did not fit.
     public int AddAmmo(int amount)
     {
         if (amount <= 0)
@@ -89,69 +112,77 @@ public class GunAmmo : MonoBehaviour
         return total;
     }
 
+    private bool CanLoad => currentAmmo < maxAmmo && GetReserveAmmo() > 0;
+
     public bool TryStartReload()
     {
-        if (!isActiveAndEnabled || !shootingEnabled || IsReloading ||
-            currentAmmo >= maxAmmo || GetReserveAmmo() == 0)
+        if (!isActiveAndEnabled || !shootingEnabled || IsReloading || !CanLoad)
+            return false;
+
+        if (reloadOneAtATime && (reloadAnimator == null || !reloadAnimator.isActiveAndEnabled))
             return false;
 
         SetReloading(true);
-        reloadRoutine = StartCoroutine(Reload());
+        if (!reloadOneAtATime)
+        {
+            PlayReloadSound();
+            reloadRoutine = StartCoroutine(Reload());
+        }
         return true;
     }
 
-    IEnumerator Reload()
+    private IEnumerator Reload()
     {
         yield return new WaitForSeconds(Mathf.Max(0.01f, reloadTime));
-
-        // Read the live inventory now, so moving/dropping ammo during the delay
-        // cannot create free shells or consume a stale item reference.
-        int loaded = 0;
-        if (ammoItem != null && inventoryController != null && inventoryController.Inventory != null)
-        {
-            Inventory inventory = inventoryController.Inventory;
-            for (int i = inventory.Items.Count - 1; i >= 0 && currentAmmo + loaded < maxAmmo; i--)
-            {
-                ItemInstance stack = inventory.Items[i];
-                if (stack.def != ammoItem || stack.stackQuantity <= 0)
-                    continue;
-
-                int used = Mathf.Min(maxAmmo - currentAmmo - loaded, stack.stackQuantity);
-                stack.stackQuantity -= used;
-                loaded += used;
-                if (stack.stackQuantity == 0)
-                    inventory.RemoveItem(stack);
-            }
-        }
-
-        currentAmmo += loaded;
-        SetReloading(false);
         reloadRoutine = null;
-        AmmoChanged?.Invoke();
+        SetReloading(false);
+        LoadFromInventory(maxAmmo - currentAmmo);
+    }
 
-        if (loaded > 0)
-        {
-            InventoryUI ui = FindAnyObjectByType<InventoryUI>(FindObjectsInactive.Include);
-            if (ui != null)
-                ui.RefreshItems();
-        }
+    public void PlayReloadSound()
+    {
+        if (reloadRequested && reloadAudio != null && CanLoad)
+            reloadAudio.Play();
+    }
+
+    // Called once per loop by the UI_Shotgun_Reload animation.
+    public void LoadShell()
+    {
+        if (!reloadRequested || !reloadOneAtATime)
+            return;
+
+        LoadFromInventory(1);
+        if (!CanLoad)
+            SetReloading(false);
+    }
+
+    private void LoadFromInventory(int amount)
+    {
+        // Recheck the live stacks because the player can drop ammo mid-animation.
+        if (inventoryController == null)
+            return;
+
+        int needed = Mathf.Min(amount, maxAmmo - currentAmmo);
+        AddAmmo(inventoryController.TakeAmmo(ammoItem, needed));
     }
 
     private void SetReloading(bool value)
     {
-        IsReloading = value;
+        reloadRequested = value;
         if (reloadAnimator != null && reloadAnimator.isActiveAndEnabled)
             reloadAnimator.SetBool("Reloading", value);
     }
 
     private void CancelReload()
     {
-        if (reloadRoutine == null)
-            return;
-
-        StopCoroutine(reloadRoutine);
+        if (reloadRoutine != null)
+            StopCoroutine(reloadRoutine);
         reloadRoutine = null;
-        SetReloading(false);
+        if (reloadRequested)
+            SetReloading(false);
+        if (reloadAudio != null)
+            reloadAudio.Stop();
+        audioPaused = false;
     }
 
     void OnDisable()
