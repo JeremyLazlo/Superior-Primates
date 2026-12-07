@@ -10582,7 +10582,7 @@ MonoBehaviour:
   searchTurnSpeed: 90
   attackDamage: 10
   attackCooldown: 1.5
-  isRanged: 0
+  isRanged: 1
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
@@ -16930,7 +16930,7 @@ MonoBehaviour:
   searchTurnSpeed: 90
   attackDamage: 10
   attackCooldown: 1.5
-  isRanged: 0
+  isRanged: 1
   shootRange: 9
   tooCloseRange: 4
   retreatDistance: 4
