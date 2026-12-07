@@ -7480,7 +7480,7 @@ MonoBehaviour:
   patrolPoints:
   - {fileID: 9124980023903279904}
   - {fileID: 8713114463988999190}
-  showStateLabel: 1
+  showStateLabel: 0
 --- !u!195 &3661442238078962364
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -9270,7 +9270,7 @@ MonoBehaviour:
   stepDistance: 1.2
   footstepVolume: 0.5
   patrolPoints: []
-  showStateLabel: 1
+  showStateLabel: 0
 --- !u!195 &2013015279006017361
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -10525,7 +10525,7 @@ MonoBehaviour:
   patrolPoints:
   - {fileID: 6078257427610613992}
   - {fileID: 8370406801538618806}
-  showStateLabel: 1
+  showStateLabel: 0
 --- !u!195 &6940937880086381658
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -11027,7 +11027,7 @@ MonoBehaviour:
   stepDistance: 1.2
   footstepVolume: 0.5
   patrolPoints: []
-  showStateLabel: 1
+  showStateLabel: 0
 --- !u!195 &4094222599146373423
 NavMeshAgent:
   m_ObjectHideFlags: 0
