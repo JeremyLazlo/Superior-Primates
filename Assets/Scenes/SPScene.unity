@@ -43236,7 +43236,7 @@ PrefabInstance:
       objectReference: {fileID: 460096339}
     - target: {fileID: 705750133816085332, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_VersionIndex
-      value: 70
+      value: 76
       objectReference: {fileID: 0}
     - target: {fileID: 1343274933794532352, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_Mesh
@@ -43244,7 +43244,7 @@ PrefabInstance:
       objectReference: {fileID: 651578391}
     - target: {fileID: 1343274933794532352, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_VersionIndex
-      value: 70
+      value: 76
       objectReference: {fileID: 0}
     - target: {fileID: 3900786973045964377, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_Mesh
@@ -43312,7 +43312,7 @@ PrefabInstance:
       objectReference: {fileID: 1366130630}
     - target: {fileID: 7900540410328883316, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_VersionIndex
-      value: 70
+      value: 76
       objectReference: {fileID: 0}
     - target: {fileID: 7900540410328883316, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_SelectedEdges.Array.size
@@ -43332,7 +43332,7 @@ PrefabInstance:
       objectReference: {fileID: 73224218}
     - target: {fileID: 8903489872261869949, guid: ec3725a1f1a28aa40a662f65ad6d6609, type: 3}
       propertyPath: m_VersionIndex
-      value: 70
+      value: 76
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
