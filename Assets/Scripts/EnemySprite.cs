@@ -7,6 +7,8 @@ public class EnemySprite : MonoBehaviour
 {
     public Sprite sprite;                 // the front picture, shown when the enemy is facing the camera (the only one needed to start)
     public Sprite backSprite;             // optional, shown when the enemy is facing away from the camera
+    public Sprite shootingSprite;         // optional, shown for a moment each time a ranged enemy fires
+    public float shootingSpriteTime = 0.4f; // how many seconds the shooting picture stays up
     public Sprite sideSprite;             // optional, shown from the sides, the other side uses this same picture flipped
     public bool sideSpriteFacesRight = false; // tick this if the side picture has the enemy looking to the right, leave it off if it looks to the left
     public float frontAngle = 50f;        // within this many degrees of facing the camera counts as front
@@ -22,6 +24,7 @@ public class EnemySprite : MonoBehaviour
     private float feetY;                  // height of the ground under the enemy
     private float spriteScale;            // one scale for every picture, worked out from the front one so the size never jumps when they swap
     private Camera cam;
+    private float shootingUntil = -1f;   // the shooting picture is shown until this time
 
     void Start()
     {
@@ -78,6 +81,13 @@ public class EnemySprite : MonoBehaviour
     // picks front, back or side picture from the angle between where the enemy is facing and where the camera is
     void UpdateSprite()
     {
+        // just fired, hold the shooting picture for a moment (the enemy is facing the player when it shoots)
+        if (shootingSprite != null && Time.time < shootingUntil)
+        {
+            ShowSprite(shootingSprite, false);
+            return;
+        }
+
         if (backSprite == null && sideSprite == null) return; // only a front picture, nothing to swap
 
         Vector3 enemyForward = transform.forward;
@@ -110,6 +120,12 @@ public class EnemySprite : MonoBehaviour
         {
             ShowSprite(absAngle < 90f ? sprite : back, false); // no side picture, use whichever of front or back is closer
         }
+    }
+
+    // called by Enemy when a ranged enemy fires, does nothing if no shooting picture was assigned
+    public void ShowShooting()
+    {
+        shootingUntil = Time.time + shootingSpriteTime;
     }
 
     // puts a picture on the sprite, only does work when something changed

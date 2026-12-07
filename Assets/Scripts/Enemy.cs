@@ -10,6 +10,7 @@ public class Enemy : MonoBehaviour
     [Header("References")]
     private NavMeshAgent agent;
     private Transform player; // grabbed once in Start, no need to look it up every frame
+    private EnemySprite enemySprite; // the flat picture on this enemy, told to show the shooting pose when a ranged enemy fires
     private PlayerHealth playerHealth; // lives on the same object as the Player tag
     private Vector3 spawnPosition; // remembered original postition so enemies with no patrol points can walk back
     private Quaternion spawnRotation; // the way we were facing at spawn, we turn back to this once we're home
@@ -91,6 +92,7 @@ public class Enemy : MonoBehaviour
         agent.speed = patrolSpeed; // start out slow, speed up once we spot the player (chase mode)
         spawnPosition = transform.position; // remember where we started
         spawnRotation = transform.rotation; // and which way we were facing
+        enemySprite = GetComponent<EnemySprite>(); // optional, only there if this enemy uses sprites
 
         // sounds come from an AudioSource on the enemy, add one if the prefab doesn't have it yet
         audioSource = GetComponent<AudioSource>();
@@ -303,6 +305,8 @@ public class Enemy : MonoBehaviour
         Vector3 origin = firePoint != null ? firePoint.position : transform.position + Vector3.up * eyeHeight + transform.forward * 0.6f;
         Vector3 direction = player.position - origin;
         int damage = ScaledDamage(); // DIFFICULTY
+
+        if (enemySprite != null) enemySprite.ShowShooting(); // swap to the shooting picture for a moment
 
         if (projectilePrefab != null)
         {

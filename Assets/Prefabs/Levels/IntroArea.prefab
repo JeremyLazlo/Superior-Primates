@@ -7516,7 +7516,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
-  backSprite: {fileID: 0}
+  backSprite: {fileID: 21300000, guid: 2394869ca618f5745a5a6b7fd8f6758b, type: 3}
+  shootingSprite: {fileID: 0}
+  shootingSpriteTime: 0.4
   sideSprite: {fileID: 0}
   sideSpriteFacesRight: 0
   frontAngle: 50
@@ -9306,7 +9308,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
-  backSprite: {fileID: 0}
+  backSprite: {fileID: 21300000, guid: 2394869ca618f5745a5a6b7fd8f6758b, type: 3}
+  shootingSprite: {fileID: 0}
+  shootingSpriteTime: 0.4
   sideSprite: {fileID: 0}
   sideSpriteFacesRight: 0
   frontAngle: 50
@@ -10561,7 +10565,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
-  backSprite: {fileID: 0}
+  backSprite: {fileID: 21300000, guid: 2394869ca618f5745a5a6b7fd8f6758b, type: 3}
+  shootingSprite: {fileID: 0}
+  shootingSpriteTime: 0.4
   sideSprite: {fileID: 0}
   sideSpriteFacesRight: 0
   frontAngle: 50
@@ -11063,7 +11069,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySprite
   sprite: {fileID: 21300000, guid: 295ed8e0782ebc847b16dd29273c39b6, type: 3}
-  backSprite: {fileID: 0}
+  backSprite: {fileID: 21300000, guid: 2394869ca618f5745a5a6b7fd8f6758b, type: 3}
+  shootingSprite: {fileID: 0}
+  shootingSpriteTime: 0.4
   sideSprite: {fileID: 0}
   sideSpriteFacesRight: 0
   frontAngle: 50
