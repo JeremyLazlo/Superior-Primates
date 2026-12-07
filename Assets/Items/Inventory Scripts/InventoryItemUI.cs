@@ -34,7 +34,12 @@ public class InventoryItemUI : MonoBehaviour,
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Right)
+        // Unity can send a click when a drag ends over the same item.
+        if (eventData.dragging)
+            return;
+
+        if (eventData.button == PointerEventData.InputButton.Left ||
+            eventData.button == PointerEventData.InputButton.Right)
             inventoryUI.TryUseHealth(Item);
     }
 

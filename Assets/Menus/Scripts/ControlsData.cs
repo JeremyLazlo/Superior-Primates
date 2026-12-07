@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 [CreateAssetMenu(fileName = "Controls", menuName = "Menus/Controls")]
 public class ControlsData : ScriptableObject
 {
-    public enum MouseInput { None, Move, LeftButton, RightButton, Wheel }
+    public enum MouseInput { None, Move, LeftButton, RightButton, Wheel, LeftOrRightButton }
 
     [System.Serializable]
     public class Row

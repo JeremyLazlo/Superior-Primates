@@ -22,6 +22,7 @@ public class InventoryUI : MonoBehaviour
 
     private InventoryItemUI hovered;
     private InventoryItemUI dragged;
+    private InventoryItemUI releasedThisFrame;
 
     public float CellSize => cellSize;
     public Inventory Inventory => inventory;
@@ -36,17 +37,25 @@ public class InventoryUI : MonoBehaviour
     {
         hovered = null;
         dragged = null;
+        releasedThisFrame = null;
     }
 
     // Read shortcuts after the EventSystem has updated the hovered item for this frame.
     private void LateUpdate()
     {
         Keyboard keyboard = Keyboard.current;
+        bool dropPressed = keyboard != null && keyboard.dKey.wasPressedThisFrame;
         InventoryItemUI target = dragged != null ? dragged : hovered;
+
+        // The EventSystem can end a left drag before we read D in the same frame.
+        if (dropPressed && releasedThisFrame != null)
+            target = releasedThisFrame;
+        releasedThisFrame = null;
+
         if (keyboard == null || target == null || PauseMenu.IsGameplayFrozen)
             return;
 
-        if (keyboard.dKey.wasPressedThisFrame)
+        if (dropPressed)
             inventoryController.TryDropItem(target.Item);
         else if (keyboard.eKey.wasPressedThisFrame)
             TryUseHealth(target.Item);
@@ -186,11 +195,15 @@ public class InventoryUI : MonoBehaviour
     public void BeginItemDrag(InventoryItemUI item)
     {
         dragged = item;
+        releasedThisFrame = null;
     }
 
     public void EndItemDrag(InventoryItemUI item)
     {
         if (dragged == item)
+        {
+            releasedThisFrame = item;
             dragged = null;
+        }
     }
 }

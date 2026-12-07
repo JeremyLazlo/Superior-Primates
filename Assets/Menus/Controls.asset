@@ -84,8 +84,8 @@ MonoBehaviour:
     - action: Use health item
       keys:
       - 19
-      mouse: 3
-      note: hover
+      mouse: 5
+      note:
   - heading: Menus
     rows:
     - action: Back

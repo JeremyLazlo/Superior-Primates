@@ -89,7 +89,12 @@ public static class InventoryCheckTemp {
   last=pos;
   yield return null;yield return null;yield return null;
  }
- static IEnumerator Right(ItemInstance i){var p=Center(i);yield return Point(p);yield return Point(p,2);yield return Point(p);}
+ static IEnumerator Click(ItemInstance item, ushort buttons){
+  var center = Center(item);
+  yield return Point(center);
+  yield return Point(center, buttons);
+  yield return Point(center);
+ }
  static void GridValid(Inventory g,string msg){
   for(int y=0;y<g.Height;y++)for(int x=0;x<g.Width;x++){
    var p=new Vector2Int(x,y);
@@ -100,7 +105,12 @@ public static class InventoryCheckTemp {
  }
  static IEnumerator Cases(){
   yield return new WaitForSecondsRealtime(.6f);
-  foreach(var popup in Obj.FindObjectsByType<DialoguePopup>())popup.Continue();
+  foreach (var popup in Obj.FindObjectsByType<DialoguePopup>()) {
+   var continueButton = Get<Button>(popup, "continueButton");
+   while (DialoguePopup.IsOpen && !continueButton.IsInteractable())
+    yield return null;
+   popup.Continue();
+  }
   yield return new WaitForSecondsRealtime(.3f);
   ctl=Obj.FindAnyObjectByType<InventoryController>();
   hp=Obj.FindAnyObjectByType<PlayerHealth>();
@@ -109,7 +119,10 @@ public static class InventoryCheckTemp {
   var inv=ctl.Inventory;
   var pistol=Def("Guns/Pistol");var shotgun=Def("Guns/Shotgun");var key=Def("KeyItems/Key");var ammo=Def("Ammo/AmmoShotgun");
   var controls=AssetDatabase.LoadAssetAtPath<ControlsData>("Assets/Menus/Controls.asset").sections.Single(s=>s.heading=="Inventory").rows;
-  Check(controls.Any(r=>r.action=="Drop item" && r.keys.Contains(Key.D))&&controls.Any(r=>r.action=="Rotate item"&&r.keys.Contains(Key.R))&&controls.Any(r=>r.action=="Use health item"&&r.keys.Contains(Key.E)&&r.mouse==ControlsData.MouseInput.RightButton),"Controls menu bindings");
+  Check(controls.Any(r => r.action == "Drop item" && r.keys.Contains(Key.D)) &&
+        controls.Any(r => r.action == "Rotate item" && r.keys.Contains(Key.R)) &&
+        controls.Any(r => r.action == "Use health item" && r.keys.Contains(Key.E) &&
+                          r.mouse == ControlsData.MouseInput.LeftOrRightButton), "Controls menu bindings");
   var tight=new Inventory(4,3);
   var longItem=new ItemInstance{def=shotgun,inventoryRotation=Rotation.Rotation90};
   Check(tight.AddItem(longItem)&&longItem.GetRotatedSize()==new Vector2Int(4,2),"alternate orientation fits when collecting");
@@ -140,7 +153,9 @@ public static class InventoryCheckTemp {
   Log("hover "+Get<InventoryItemUI>(ui,"hovered")+" at "+Center(pi)+" pointer "+Mouse.current.position.ReadValue()+" focus "+Application.isFocused+" event "+EventSystem.current);
   yield return KeyTap(Key.R);
   Check(pi.inventoryRotation==Rotation.Rotation90 && Mathf.Abs(Mathf.DeltaAngle(View(pi).GetComponentInChildren<Image>().transform.localEulerAngles.z,-90))<.01f,"R on hovered pistol rotates icon");
-  yield return Right(pack);
+  yield return Click(pack, 1);
+  Check(ctl.FindItem("Health Pack") == pack, "left click at full health keeps pack");
+  yield return Click(pack, 2);
   Check(ctl.FindItem("Health Pack")==pack,"right click at full health keeps pack");
   yield return Point(Center(pack));
   yield return KeyTap(Key.E);
@@ -161,13 +176,36 @@ public static class InventoryCheckTemp {
   yield return KeyTap(Key.E);
   Check(Get<int>(hp,"health")==hp.maxHealth-5&&ctl.FindItem("Health Pack")==null,"E restores original 25 HP and consumes one hovered pack");
   var fromWorld=Prefab("Health");Check(fromWorld.TryPickup(ctl)&&Get<int>(hp,"health")==hp.maxHealth,"healing clamps to max");
+  Check(Prefab("Health").TryPickup(ctl), "store a pack for left click");
+  pack = ctl.FindItem("Health Pack");
+  hp.DamagePlayer(5);
+  var packCenter = Center(pack);
+  yield return Point(packCenter);
+  yield return Point(packCenter, 1);
+  yield return Point(new Vector2(20, 20), 1);
+  Check(Get<InventoryItemUI>(ui, "dragged") == View(pack), "left drag starts on a health pack while injured");
+  yield return Point(packCenter, 1);
+  yield return Point(packCenter);
+  Check(Get<int>(hp, "health") == hp.maxHealth - 5 && ctl.FindItem("Health Pack") == pack,
+        "releasing a drag over the pack keeps it and leaves health unchanged");
+  yield return Click(pack, 1);
+  Check(Get<int>(hp, "health") == hp.maxHealth && ctl.FindItem("Health Pack") == null,
+        "left click heals up to maximum health and consumes the pack");
   Check(Prefab("Health").TryPickup(ctl),"store another pack for right click");
   hp.DamagePlayer(5);
-  yield return Right(ctl.FindItem("Health Pack"));
+  yield return Click(ctl.FindItem("Health Pack"), 2);
   Check(Get<int>(hp,"health")==hp.maxHealth&&ctl.FindItem("Health Pack")==null,"right click still heals and consumes one pack");
-  yield return Point(Center(ctl.FindItem("Key")));
-  yield return KeyTap(Key.D);
-  Check(ctl.FindItem("Key")==null,"drop key");
+  // Release over a different item in the same frame as D.
+  var keyCenter = Center(ctl.FindItem("Key"));
+  yield return Point(keyCenter);
+  yield return Point(keyCenter, 1);
+  yield return Point(new Vector2(20, 20), 1);
+  InputSystem.QueueStateEvent(kb, new KeyboardState(Key.D));
+  yield return Point(Center(pi));
+  InputSystem.QueueStateEvent(kb, new KeyboardState());
+  yield return null;
+  Check(ctl.FindItem("Key") == null && ctl.FindItem("Pistol") == pi,
+        "D on mouse release drops the dragged key and keeps the item under the cursor");
   var groundKey=Dropped("Key");
   Physics.SyncTransforms();
   var cam=Camera.main;
@@ -239,7 +277,13 @@ public static class InventoryCheckTemp {
   yield return KeyTap(Key.Tab);yield return Point(dest);yield return KeyTap(Key.Tab);
   Check(sg.inventoryRotation==Rotation.Rotation90&&((RectTransform)View(sg).transform).sizeDelta==new Vector2(2,4)*ui.CellSize,"closing while dragging cancels preview");
   start=Center(sg);
-  yield return Point(start);yield return Point(start,1);yield return Point(dest,1);yield return KeyTap(Key.D);yield return Point(dest);
+  yield return Point(start);
+  yield return Point(start, 1);
+  yield return Point(dest, 1);
+  yield return KeyTap(Key.D);
+  Check(mouse.leftButton.isPressed && ctl.FindItem("Shotgun") == null && Get<InventoryItemUI>(ui, "dragged") == null,
+        "D drops immediately and clears the drag while left is still held");
+  yield return Point(dest);
   Check(ctl.FindItem("Shotgun")==null&&ctl.FindItem("Pistol")==pi&&hud.gunAmmo==pistolGun,"D during drag drops only the held weapon and equips remaining one");
   yield return KeyTap(Key.Tab);yield return KeyTap(Key.Digit2);
   Check(hud.gunAmmo==pistolGun,"dropped slot cannot be selected");

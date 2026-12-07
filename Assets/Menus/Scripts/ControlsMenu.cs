@@ -238,6 +238,7 @@ public class ControlsMenu : MonoBehaviour
             case ControlsData.MouseInput.LeftButton: return "Left Mouse";
             case ControlsData.MouseInput.RightButton: return "Right Mouse";
             case ControlsData.MouseInput.Wheel: return "Mouse Wheel";
+            case ControlsData.MouseInput.LeftOrRightButton: return "Left/Right Click";
             default: return "";
         }
     }
